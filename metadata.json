@@ -1,0 +1,6 @@
+{
+  "name": "Byabsha",
+  "description": "Offline-first Bengali/English business management app for Dealer, Retail Shop, and Online Page Seller with stock unit conversion, closing engine, analytics, and ABI Gemini advisor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

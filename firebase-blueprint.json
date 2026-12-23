@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's business profile synced from offline onboarding.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "businessType": { "type": "string", "enum": ["dealer", "shop", "online_seller"] },
+        "shopSubtype": { "type": "string", "description": "Optional shop subtype: pharmacy, retail_store, supermarket, or empty." },
+        "businessName": { "type": "string", "description": "Business, shop, or page name." },
+        "ownerName": { "type": "string", "description": "Owner display name." },
+        "defaultCurrencyCode": { "type": "string", "description": "ISO 4217 3-letter currency code." },
+        "dailyClosingTime": { "type": "string", "description": "HH:mm closing reminder time." },
+        "language": { "type": "string", "enum": ["bn", "en"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "businessType", "businessName", "ownerName", "defaultCurrencyCode", "dailyClosingTime", "language", "createdAt", "updatedAt"]
+    },
+    "StockItem": {
+      "title": "StockItem",
+      "description": "Synced offline stock ledger entry with unit ratio and ISO 4217 currency code.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entryId": { "type": "string" },
+        "profileType": { "type": "string", "enum": ["dealer", "shop", "online_seller"] },
+        "productName": { "type": "string" },
+        "unitType": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unitSize": { "type": "number" },
+        "unitSizeUnit": { "type": "string" },
+        "pcsPerCarton": { "type": "integer" },
+        "sourceUnitType": { "type": "string" },
+        "sourceContainerCount": { "type": "number" },
+        "currencyCode": { "type": "string" },
+        "buyPrice": { "type": "number" },
+        "sellPrice": { "type": "number" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "draft_pending_price"] },
+        "notes": { "type": "string" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "entryId", "profileType", "productName", "unitType", "quantity", "unitSizeUnit", "currencyCode", "date", "status", "notes", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "SaleClosing": {
+      "title": "SaleClosing",
+      "description": "Synced sale or end-of-day closing record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entryId": { "type": "string" },
+        "profileType": { "type": "string", "enum": ["dealer", "shop", "online_seller"] },
+        "stockEntryId": { "type": "string" },
+        "productName": { "type": "string" },
+        "date": { "type": "string" },
+        "unitType": { "type": "string" },
+        "pcsPerCarton": { "type": "integer" },
+        "unitSize": { "type": "number" },
+        "unitSizeUnit": { "type": "string" },
+        "dispatchedQty": { "type": "number" },
+        "returnedQty": { "type": "number" },
+        "openingQty": { "type": "number" },
+        "closingQty": { "type": "number" },
+        "soldQty": { "type": "number" },
+        "effectiveBuyPrice": { "type": "number" },
+        "effectiveSellPrice": { "type": "number" },
+        "grossSales": { "type": "number" },
+        "cogs": { "type": "number" },
+        "grossProfit": { "type": "number" },
+        "currencyCode": { "type": "string" },
+        "source": { "type": "string" },
+        "notes": { "type": "string" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "entryId", "profileType", "productName", "date", "unitType", "unitSizeUnit", "dispatchedQty", "returnedQty", "openingQty", "closingQty", "soldQty", "effectiveBuyPrice", "effectiveSellPrice", "grossSales", "cogs", "grossProfit", "currencyCode", "source", "notes", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "OnlineOrder": {
+      "title": "OnlineOrder",
+      "description": "Synced online page seller order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entryId": { "type": "string" },
+        "orderRef": { "type": "string" },
+        "customerName": { "type": "string" },
+        "stockEntryId": { "type": "string" },
+        "productName": { "type": "string" },
+        "unitType": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unitSellPrice": { "type": "number" },
+        "unitBuyPrice": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "in_transit", "delivered", "returned_good", "returned_damaged"] },
+        "date": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "notes": { "type": "string" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "entryId", "orderRef", "customerName", "productName", "unitType", "quantity", "unitSellPrice", "unitBuyPrice", "deliveryCharge", "status", "date", "currencyCode", "notes", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Synced business expense record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entryId": { "type": "string" },
+        "profileType": { "type": "string", "enum": ["dealer", "shop", "online_seller"] },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "currencyCode": { "type": "string" },
+        "date": { "type": "string" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "entryId", "profileType", "category", "description", "amount", "currencyCode", "date", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "ExchangeRate": {
+      "title": "ExchangeRate",
+      "description": "Manual user-configured exchange rate relative to base currency.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "currencyCode": { "type": "string" },
+        "rateToBase": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "currencyCode", "rateToBase", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user business profile."
+    },
+    "/users/{userId}/stock/{entryId}": {
+      "schema": { "$ref": "#/entities/StockItem" },
+      "description": "User's synced stock items."
+    },
+    "/users/{userId}/sales/{entryId}": {
+      "schema": { "$ref": "#/entities/SaleClosing" },
+      "description": "User's synced sales and EOD closing logs."
+    },
+    "/users/{userId}/orders/{entryId}": {
+      "schema": { "$ref": "#/entities/OnlineOrder" },
+      "description": "User's synced online seller orders."
+    },
+    "/users/{userId}/expenses/{entryId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "User's synced expenses."
+    },
+    "/users/{userId}/exchangeRates/{currencyCode}": {
+      "schema": { "$ref": "#/entities/ExchangeRate" },
+      "description": "User's manual ISO 4217 conversion rates."
+    }
+  }
+}
