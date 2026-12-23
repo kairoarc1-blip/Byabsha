@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Byabsha — Offline Business Manager</title>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #edf2ef;
+    --text: #0f1f18;
+    --muted: #52665c;
+    --border: #d5e0da;
+    --primary: #065f46;
+    --primary-2: #0f766e;
+    --primary-soft: #d1fae5;
+    --primary-ink: #064e3b;
+    --secondary: #b45309;
+    --secondary-soft: #fef3c7;
+    --accent: #f59e0b;
+    --profit: #059669;
+    --profit-bg: #d1fae5;
+    --loss: #dc2626;
+    --loss-bg: #fee2e2;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --info: #0284c7;
+    --info-bg: #e0f2fe;
+    --shadow: 0 8px 24px rgba(6, 78, 59, 0.08);
+    --radius: 18px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", "Hind Siliguri", Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1411;
+    --surface: #12201b;
+    --surface-2: #182b24;
+    --text: #e8f3ee;
+    --muted: #93aba0;
+    --border: #243b32;
+    --primary: #10b981;
+    --primary-2: #14b8a6;
+    --primary-soft: #064e3b;
+    --primary-ink: #a7f3d0;
+    --secondary: #f59e0b;
+    --secondary-soft: #451a03;
+    --profit: #34d399;
+    --profit-bg: #064e3b;
+    --loss: #f87171;
+    --loss-bg: #450a0a;
+    --warn: #fbbf24;
+    --warn-bg: #451a03;
+    --info: #38bdf8;
+    --info-bg: #0c4a6e;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 15px; }
+  button {
+    cursor: pointer; border: none; background: none; color: inherit;
+    min-height: 44px; touch-action: manipulation;
+  }
+  .app-shell {
+    max-width: 820px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 14px 96px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 0 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo-btn {
+    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+    background: linear-gradient(135deg, #065f46, #0f766e);
+    color: #fff; font-weight: 800; font-size: 20px;
+    display: grid; place-items: center; box-shadow: var(--shadow);
+  }
+  .brand-text { min-width: 0; }
+  .brand-title { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--primary-soft); color: var(--primary-ink);
+  }
+  .badge.amber { background: var(--warn-bg); color: var(--warn); }
+  .badge.red { background: var(--loss-bg); color: var(--loss); }
+  .badge.info { background: var(--info-bg); color: var(--info); }
+  .icon-btn {
+    min-width: 44px; min-height: 44px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 10px; font-weight: 700; font-size: 13px;
+  }
+  .icon-btn:hover { border-color: var(--primary); }
+  .sub-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pill-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    margin-bottom: 12px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+    color: #fff; border: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 18px; border-radius: 22px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .hero-amt { font-size: 32px; font-weight: 900; letter-spacing: -0.5px; margin: 4px 0; }
+  .hero-sub { font-size: 12px; color: #a7f3d0; }
+  .abi-cta {
+    background: #f59e0b; color: #451a03; font-weight: 800;
+    padding: 12px 16px; border-radius: 16px; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 420px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px; text-align: left; width: 100%;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .kpi-val { font-size: 22px; font-weight: 900; }
+  .kpi-hint { font-size: 11px; color: var(--muted); }
+  .qa-tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; text-align: center;
+  }
+  .qa-icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--primary-soft); color: var(--primary-ink);
+    display: grid; place-items: center; font-size: 18px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 16px; border-radius: 14px; font-weight: 700; font-size: 14px;
+    background: var(--primary); color: #fff; min-height: 46px;
+  }
+  .btn.full { width: 100%; }
+  .btn.secondary { background: var(--secondary); color: #fff; }
+  .btn.danger { background: var(--loss); color: #fff; }
+  .btn.outline {
+    background: transparent; color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn.soft { background: var(--surface-2); color: var(--text); }
+  .btn.sm { min-height: 38px; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 11px 12px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row.between { justify-content: space-between; }
+  .row.wrap { flex-wrap: wrap; }
+  .row > .grow { flex: 1; min-width: 0; }
+  .chip {
+    padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    min-height: 38px; white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  .chip.amber.active {
+    background: var(--secondary); color: #fff; border-color: var(--secondary);
+  }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+  .banner-red {
+    background: var(--loss-bg); border: 1px solid var(--loss); color: var(--loss);
+    border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .banner-info {
+    background: var(--info-bg); border: 1px solid var(--info); color: var(--info);
+    border-radius: 14px; padding: 10px 12px; font-size: 12px; margin-bottom: 10px;
+  }
+  .list-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 13px; margin-bottom: 9px;
+  }
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; justify-content: center;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav-inner { display: flex; width: 100%; max-width: 760px; gap: 4px; }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 6px 4px; border-radius: 12px; font-size: 11px; font-weight: 700;
+    color: var(--muted); min-height: 52px;
+  }
+  .nav-btn.active { background: var(--primary-soft); color: var(--primary-ink); }
+  .nav-btn span.ico { font-size: 19px; line-height: 1; }
+
+  /* Floating draggable Mustafa ABI bubble */
+  .mustafa-bubble {
+    position: fixed; z-index: 60; width: 64px; height: 74px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    user-select: none; touch-action: none; cursor: grab;
+  }
+  .mustafa-bubble:active { cursor: grabbing; }
+  .mustafa-orb {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, #065f46, #f59e0b);
+    color: #fff; font-weight: 900; font-size: 10px; letter-spacing: 0.2px;
+    display: grid; place-items: center; text-align: center;
+    border: 2.5px solid #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+  .mustafa-lbl {
+    margin-top: 2px; padding: 1px 7px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 10px; font-weight: 900; color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal {
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 24px;
+    width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+    padding: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .modal.sheet { align-self: flex-end; max-width: 600px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .alarm-card { padding: 0; overflow: hidden; border: 2px solid #f59e0b; }
+  .alarm-head {
+    padding: 24px 18px; text-align: center; color: #fff;
+    background: linear-gradient(135deg, #065f46, #0f766e);
+  }
+  .alarm-head.closing { background: linear-gradient(135deg, #9a3412, #d97706); }
+  .alarm-time-big { font-size: 36px; font-weight: 900; margin: 6px 0; }
+  .alarm-msg-big { font-size: 24px; font-weight: 900; }
+
+  /* 12-hour AM/PM dial time selector */
+  .time-selector {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 16px;
+    background: var(--surface-2); border: 1.5px solid var(--border);
+    text-align: left; margin-bottom: 10px;
+  }
+  .time-pill {
+    padding: 7px 12px; border-radius: 12px; font-weight: 900; font-size: 16px;
+    background: var(--primary-soft); color: var(--primary-ink);
+  }
+  .dial-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .dial-readout { display: flex; align-items: center; gap: 6px; font-size: 34px; font-weight: 900; }
+  .dial-seg {
+    padding: 6px 12px; border-radius: 12px; background: var(--surface-2);
+    border: 2px solid transparent; min-width: 68px; text-align: center;
+  }
+  .dial-seg.active { background: var(--primary-soft); color: var(--primary-ink); border-color: var(--primary); }
+  .ampm-col { display: flex; flex-direction: column; gap: 4px; margin-left: 6px; }
+  .ampm-btn {
+    padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;
+    border: 1px solid var(--border); background: var(--surface-2); min-height: 30px;
+  }
+  .ampm-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .clock-svg { touch-action: none; user-select: none; cursor: pointer; }
+
+  /* Calculator */
+  .calc-display {
+    background: var(--surface-2); border-radius: 16px; padding: 14px;
+    text-align: right; margin-bottom: 10px;
+  }
+  .calc-expr { font-size: 13px; color: var(--muted); min-height: 18px; }
+  .calc-res { font-size: 30px; font-weight: 900; overflow-x: auto; }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .calc-key {
+    min-height: 52px; border-radius: 14px; font-size: 18px; font-weight: 800;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .calc-key.op { background: var(--primary-soft); color: var(--primary-ink); }
+  .calc-key.eq { background: var(--primary); color: #fff; }
+  .calc-key.clr { background: var(--loss-bg); color: var(--loss); }
+
+  /* Mustafa Chat */
+  .chat-box { display: flex; flex-direction: column; gap: 10px; min-height: 220px; max-height: 50vh; overflow-y: auto; padding: 4px 0; }
+  .bubble-msg { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+  .bubble-msg.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble-msg.bot { align-self: flex-start; background: var(--surface-2); color: var(--text); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 200;
+    background: #0f1f18; color: #fff; padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    max-width: 92vw; text-align: center;
+  }
+  .empty { text-align: center; padding: 28px 14px; color: var(--muted); }
+  .empty-ico { font-size: 38px; margin-bottom: 6px; }
+  .type-card {
+    border: 1.5px solid var(--border); border-radius: 18px; padding: 14px;
+    background: var(--surface); margin-bottom: 10px; text-align: left; width: 100%;
+  }
+  .type-card.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-ink); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .hr { height: 1px; background: var(--border); margin: 12px 0; }
+  .profit { color: var(--profit); }
+  .loss { color: var(--loss); }
+  .hidden { display: none !important; }
+  .mono { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal-root"></div>
+<div id="bubble-root"></div>
+<div id="toast-root"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'byabsha_single_html_v1';
+
+  // ---- Offline ISO 4217 Currency Catalog ----
+  const CURRENCIES = [
+    { code: 'BDT', symbol: '৳', name: 'Bangladeshi Taka', minor: 2, pinned: true },
+    { code: 'USD', symbol: '$', name: 'US Dollar', minor: 2, pinned: true },
+    { code: 'EUR', symbol: '€', name: 'Euro', minor: 2, pinned: true },
+    { code: 'GBP', symbol: '£', name: 'British Pound', minor: 2, pinned: true },
+    { code: 'INR', symbol: '₹', name: 'Indian Rupee', minor: 2, pinned: true },
+    { code: 'SAR', symbol: '﷼', name: 'Saudi Riyal', minor: 2, pinned: true },
+    { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham', minor: 2, pinned: true },
+    { code: 'JPY', symbol: '¥', name: 'Japanese Yen', minor: 0 },
+    { code: 'CNY', symbol: '¥', name: 'Chinese Yuan', minor: 2 },
+    { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit', minor: 2 },
+    { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar', minor: 2 },
+    { code: 'CAD', symbol: 'C$', name: 'Canadian Dollar', minor: 2 },
+    { code: 'AUD', symbol: 'A$', name: 'Australian Dollar', minor: 2 },
+    { code: 'QAR', symbol: 'ر.ق', name: 'Qatari Riyal', minor: 2 },
+    { code: 'KWD', symbol: 'د.ك', name: 'Kuwaiti Dinar', minor: 3 },
+    { code: 'OMR', symbol: 'ر.ع.', name: 'Omani Rial', minor: 3 },
+    { code: 'BHD', symbol: 'د.ب', name: 'Bahraini Dinar', minor: 3 },
+    { code: 'PKR', symbol: '₨', name: 'Pakistani Rupee', minor: 2 },
+    { code: 'NPR', symbol: '₨', name: 'Nepalese Rupee', minor: 2 },
+    { code: 'LKR', symbol: 'Rs', name: 'Sri Lankan Rupee', minor: 2 },
+    { code: 'THB', symbol: '฿', name: 'Thai Baht', minor: 2 },
+    { code: 'IDR', symbol: 'Rp', name: 'Indonesian Rupiah', minor: 0 },
+    { code: 'PHP', symbol: '₱', name: 'Philippine Peso', minor: 2 },
+    { code: 'VND', symbol: '₫', name: 'Vietnamese Dong', minor: 0 },
+    { code: 'KRW', symbol: '₩', name: 'South Korean Won', minor: 0 },
+    { code: 'TRY', symbol: '₺', name: 'Turkish Lira', minor: 2 },
+    { code: 'CHF', symbol: 'CHF', name: 'Swiss Franc', minor: 2 },
+    { code: 'SEK', symbol: 'kr', name: 'Swedish Krona', minor: 2 },
+    { code: 'ZAR', symbol: 'R', name: 'South African Rand', minor: 2 },
+    { code: 'NGN', symbol: '₦', name: 'Nigerian Naira', minor: 2 },
+    { code: 'EGP', symbol: 'E£', name: 'Egyptian Pound', minor: 2 },
+    { code: 'BRL', symbol: 'R$', name: 'Brazilian Real', minor: 2 },
+    { code: 'MXN', symbol: 'MX$', name: 'Mexican Peso', minor: 2 },
+    { code: 'NZD', symbol: 'NZ$', name: 'New Zealand Dollar', minor: 2 },
+    { code: 'RUB', symbol: '₽', name: 'Russian Ruble', minor: 2 },
+    { code: 'HKD', symbol: 'HK$', name: 'Hong Kong Dollar', minor: 2 },
+    { code: 'TWD', symbol: 'NT$', name: 'New Taiwan Dollar', minor: 2 }
+  ];
+
+  const BUSINESS_TYPES = [
+    {
+      key: 'dealer',
+      icon: '🚚',
+      en: 'Dealer / Distributor',
+      bn: 'ডিলার / ডিস্ট্রিবিউটর',
+      subEn: 'Whole Sack, Carton, Bulk Pack; dispatched vs. returned',
+      subBn: 'বস্তা, কার্টন ও বাল্ক প্যাক; ডিসপ্যাচ বনাম রিটার্ন'
+    },
+    {
+      key: 'shop',
+      icon: '🏪',
+      en: 'Shop / Pharmacy / Retail',
+      bn: 'দোকান / ফার্মেসি / সুপারমার্কেট',
+      subEn: 'Per Piece, loose kg/L; auto-breaks Cartons into pcs',
+      subBn: 'পিস, খোলা কেজি/লিটার; কার্টন অটো-কনভার্ট হয়'
+    },
+    {
+      key: 'online_seller',
+      icon: '📦',
+      en: 'Online Page Seller',
+      bn: 'অনলাইন পেজ বিক্রেতা',
+      subEn: 'Delivered vs. Returned orders; courier, packaging & ads',
+      subBn: 'ডেলিভার্ড বনাম রিটার্ন অর্ডার; কুরিয়ার, প্যাকেজিং ও অ্যাড'
+    }
+  ];
+
+  const SHOP_SUBTYPES = [
+    { key: 'pharmacy', en: 'Pharmacy', bn: 'ফার্মেসি' },
+    { key: 'retail_store', en: 'Retail Store', bn: 'খুচরা দোকান' },
+    { key: 'supermarket', en: 'Supermarket', bn: 'সুপারমার্কেট' }
+  ];
+
+  const UNITS = [
+    { key: 'Sack', en: 'Sack', bn: 'বস্তা' },
+    { key: 'Carton', en: 'Carton', bn: 'কার্টন' },
+    { key: 'Bulk Pack', en: 'Bulk Pack', bn: 'বাল্ক প্যাক' },
+    { key: 'Piece', en: 'Piece', bn: 'পিস' },
+    { key: 'kg', en: 'kg', bn: 'কেজি' },
+    { key: 'L', en: 'L', bn: 'লিটার' }
+  ];
+
+  const EXPENSE_CATS = [
+    { key: 'fuel', en: 'Fuel', bn: 'জ্বালানি / তেল', types: ['dealer'] },
+    { key: 'van_labor', en: 'Van / Labor', bn: 'ভ্যান / লেবার', types: ['dealer'] },
+    { key: 'rent', en: 'Shop Rent', bn: 'দোকান ভাড়া', types: ['dealer', 'shop'] },
+    { key: 'electricity', en: 'Electricity', bn: 'বিদ্যুৎ বিল', types: ['dealer', 'shop'] },
+    { key: 'wages', en: 'Staff Wages', bn: 'কর্মচারীর বেতন', types: ['dealer', 'shop', 'online_seller'] },
+    { key: 'courier', en: 'Courier Fee', bn: 'কুরিয়ার চার্জ', types: ['online_seller'] },
+    { key: 'packaging', en: 'Packaging', bn: 'প্যাকেজিং', types: ['dealer', 'online_seller'] },
+    { key: 'ads_boost', en: 'Ads / Boosting', bn: 'বিজ্ঞাপন / বুস্টিং', types: ['online_seller'] },
+    { key: 'damaged_loss', en: 'Damaged Return Loss', bn: 'ড্যামেজ রিটার্ন ক্ষতি', types: ['dealer', 'shop', 'online_seller'] },
+    { key: 'other', en: 'Other', bn: 'অন্যান্য খরচ', types: ['dealer', 'shop', 'online_seller'] }
+  ];
+
+  const ORDER_STATUSES = [
+    { key: 'pending', en: 'Pending', bn: 'পেন্ডিং', cls: '' },
+    { key: 'in_transit', en: 'In Transit', bn: 'ট্রানজিটে', cls: 'info' },
+    { key: 'delivered', en: 'Delivered', bn: 'ডেলিভার্ড', cls: '' },
+    { key: 'returned_good', en: 'Return (Good)', bn: 'ভালো রিটার্ন', cls: 'amber' },
+    { key: 'returned_damaged', en: 'Return (Damaged)', bn: 'ড্যামেজ রিটার্ন', cls: 'red' }
+  ];
+
+  const MENTAL_MODELS = [
+    { book: 'Rich Dad Poor Dad', focus: 'Cashflow & asset thinking over vanity revenue' },
+    { book: 'The Psychology of Money', focus: 'Margin of safety, discipline & surviving bad days' },
+    { book: 'Zero to One', focus: 'Protect differentiation & avoid price wars' },
+    { book: 'The Lean Startup', focus: 'Test small batches before tying up heavy stock capital' },
+    { book: 'The E-Myth Revisited', focus: 'Document daily closing & unit systems' },
+    { book: 'Atomic Habits', focus: 'Small daily habits compound profit consistently' }
+  ];
+
+  const RINGTONES = [
+    { key: 'classic_chime', en: 'Classic Chime', bn: 'ক্লাসিক চাইম' },
+    { key: 'bright_bell', en: 'Bright Bell', bn: 'উজ্জ্বল ঘণ্টা' },
+    { key: 'urgent_pulse', en: 'Urgent Pulse', bn: 'জরুরি অ্যালার্ম' }
+  ];
+
+  // ---- Default State (ALWAYS starts empty at 0!) ----
+  const defaultState = () => ({
+    profile: {
+      onboardingCompleted: false,
+      businessType: 'dealer',
+      shopSubtype: 'retail_store',
+      businessName: '',
+      ownerName: '',
+      currency: 'BDT',
+      openingTime: '09:00',
+      closingTime: '21:00',
+      alarmEnabled: true,
+      ringtone: 'classic_chime',
+      volume: 0.85,
+      lang: 'bn',
+      dark: false,
+      demoActive: false
+    },
+    admin: {
+      email: 'mssalmanfarsi818@gmail.com',
+      enableAbi: true,
+      enableAnalytics: true,
+      enableDemoToggle: true,
+      notice: '',
+      wRichDad: 40,
+      wPsych: 35,
+      wExec: 25
+    },
+    exchangeRates: {},
+    stock: [],
+    sales: [],
+    orders: [],
+    expenses: [],
+    calcHistory: [],
+    chat: [],
+    bubble: { x: 0.84, y: 0.72 }
+  });
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const base = defaultState();
+      return {
+        ...base,
+        ...parsed,
+        profile: { ...base.profile, ...(parsed.profile || {}) },
+        admin: { ...base.admin, ...(parsed.admin || {}) },
+        bubble: { ...base.bubble, ...(parsed.bubble || {}) }
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  let state = loadState();
+  let ui = {
+    tab: 'home', // home | stock | sales | analytics | abi
+    salesTab: 'log', // log | closing | expenses
+    stockFilter: 'all',
+    stockSearch: '',
+    range: 'monthly',
+    reportCurrency: null,
+    convertToBase: false,
+    onboardStep: 1,
+    obType: state.profile.businessType || 'dealer',
+    obSubtype: state.profile.shopSubtype || 'retail_store',
+    obName: state.profile.businessName || '',
+    obOwner: state.profile.ownerName || '',
+    obCurrency: state.profile.currency || 'BDT',
+    obOpen: state.profile.openingTime || '09:00',
+    obClose: state.profile.closingTime || '21:00',
+    obDemo: false,
+    logoTaps: 0,
+    activeAlarm: null,
+    lastOpenKey: '',
+    lastCloseKey: '',
+    snoozeUntil: 0,
+    snoozeType: null,
+    chatDraft: ''
+  };
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    if (state.profile.dark) document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  save();
+
+  // ---- Helpers ----
+  const bn = () => state.profile.lang === 'bn';
+  const t = (en, bnText) => (bn() ? bnText : en);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const todayIso = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const nowHhMm = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  const findCur = (code) => CURRENCIES.find((c) => c.code === code) || CURRENCIES[0];
+  const fmtMoney = (amt, code = state.profile.currency) => {
+    const c = findCur(code);
+    const n = Number(amt) || 0;
+    const sign = n < -0.004 ? '-' : '';
+    const abs = Math.abs(n);
+    const str = abs.toLocaleString('en-US', {
+      minimumFractionDigits: abs % 1 === 0 ? 0 : Math.min(c.minor, 2),
+      maximumFractionDigits: Math.min(c.minor, 2)
+    });
+    return `${sign}${c.symbol}${str}`;
+  };
+  const fmtQty = (q) => Number(q || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const fmtTime12 = (hhMm) => {
+    if (!hhMm || !String(hhMm).includes(':')) return hhMm || '';
+    let [h, m] = String(hhMm).split(':').map((x) => parseInt(x, 10));
+    if (isNaN(h) || isNaN(m)) return hhMm;
+    const period = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${String(m).padStart(2, '0')} ${period}`;
+  };
+  const unitLabel = (key) => {
+    const u = UNITS.find((x) => x.key === key);
+    return u ? (bn() ? u.bn : u.en) : key;
+  };
+  const isIncomplete = (item) => {
+    if (item.status === 'draft_pending_price') return true;
+    if (item.buyPrice == null || item.sellPrice == null || item.buyPrice === '' || item.sellPrice === '') return true;
+    if (item.unitType === 'Carton' && !(Number(item.pcsPerCarton) > 0)) return true;
+    if ((item.unitType === 'Sack' || item.unitType === 'Bulk Pack') && !(Number(item.unitSize) > 0)) return true;
+    return false;
+  };
+  const stockBreakdown = (item) => {
+    const q = fmtQty(item.quantity);
+    const u = unitLabel(item.unitType);
+    if (item.sourceUnitType && Number(item.sourceCount) > 0) {
+      const su = unitLabel(item.sourceUnitType);
+      if (item.sourceUnitType === 'Carton' && Number(item.pcsPerCarton) > 0) {
+        return bn() ? `${q} ${u} (উৎস: ${fmtQty(item.sourceCount)} ${su} × ${item.pcsPerCarton} পিস)` : `${q} ${u} (from ${fmtQty(item.sourceCount)} ${su} × ${item.pcsPerCarton} pcs)`;
+      }
+      if (Number(item.unitSize) > 0) {
+        return bn() ? `${q} ${u} (উৎস: ${fmtQty(item.sourceCount)} ${su} × ${fmtQty(item.unitSize)} ${item.sizeUnit || ''})` : `${q} ${u} (from ${fmtQty(item.sourceCount)} ${su} × ${fmtQty(item.unitSize)} ${item.sizeUnit || ''})`;
+      }
+    }
+    if (item.unitType === 'Carton' && Number(item.pcsPerCarton) > 0) {
+      const total = Number(item.quantity) * Number(item.pcsPerCarton);
+      return bn() ? `${q} ${u} × ${item.pcsPerCarton} পিস = ${fmtQty(total)} পিস` : `${q} ${u} × ${item.pcsPerCarton} pcs = ${fmtQty(total)} pcs`;
+    }
+    if ((item.unitType === 'Sack' || item.unitType === 'Bulk Pack') && Number(item.unitSize) > 0) {
+      const total = Number(item.quantity) * Number(item.unitSize);
+      return `${q} ${u} × ${fmtQty(item.unitSize)} ${item.sizeUnit || 'kg'} = ${fmtQty(total)} ${item.sizeUnit || 'kg'}`;
+    }
+    return `${q} ${u}`;
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    const root = document.getElementById('toast-root');
+    root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2800);
+  }
+
+  // ---- Web Audio API Offline Alarm Synthesizer ----
+  let audioCtx = null;
+  let alarmLoopTimer = null;
+
+  function playAlarmBurst(preset = state.profile.ringtone, volume = state.profile.volume) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const gainVal = Math.max(0.1, Math.min(1, Number(volume) || 0.8)) * 0.4;
+
+      const tone = (start, dur, freq, amp = 1) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = preset === 'urgent_pulse' ? 'square' : (preset === 'bright_bell' ? 'triangle' : 'sine');
+        osc.frequency.setValueAtTime(freq, now + start);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.exponentialRampToValueAtTime(gainVal * amp, now + start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.03);
+      };
+
+      if (preset === 'classic_chime') {
+        tone(0.0, 0.25, 523.25);
+        tone(0.22, 0.25, 659.25);
+        tone(0.44, 0.28, 783.99);
+        tone(0.70, 0.42, 1046.50);
+      } else if (preset === 'bright_bell') {
+        [0, 0.36, 0.72].forEach((s) => { tone(s, 0.28, 880, 0.9); tone(s, 0.28, 1760, 0.45); });
+      } else {
+        [0, 0.18, 0.36, 0.72, 0.90, 1.08].forEach((s) => tone(s, 0.12, 987.77, 0.75));
+      }
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function startAlarmLoop() {
+    stopAlarm();
+    playAlarmBurst();
+    alarmLoopTimer = setInterval(() => playAlarmBurst(), 1650);
+  }
+  function stopAlarm() {
+    if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
+    if (navigator.vibrate) try { navigator.vibrate(0); } catch {}
+  }
+
+  function triggerAlarmModal(type) {
+    ui.activeAlarm = type;
+    startAlarmLoop();
+    renderAlarmModal();
+  }
+
+  // Exact Opening / Closing headlines requested by user
+  const alarmHeadline = (type) => type === 'opening' ? t('Time to earn money', 'টাকা কামানোর সময়') : t('Time to Calculate', 'হিসাবের সময়');
+  const alarmSubtitle = (type) => type === 'opening'
+    ? t("Your opening alarm is ringing. Check today's stock and start earning!", 'ব্যবসা খোলার সময় হয়েছে। আজকের স্টক দেখে শুরু করুন!')
+    : t("Wrap up today's sales, expenses, and End-of-Day Closing.", 'দিনের হিসাব মিলিয়ে লাভ-ক্ষতি ও ক্লোজিং সম্পন্ন করুন।');
+
+  setInterval(() => {
+    // Update live clock element if visible
+    const clk = document.getElementById('live-clock-label');
+    if (clk) clk.textContent = (bn() ? 'বর্তমান সময়: ' : 'Clock now: ') + fmtTime12(nowHhMm());
+
+    if (!state.profile.onboardingCompleted || !state.profile.alarmEnabled || ui.activeAlarm) return;
+    const nowMs = Date.now();
+    const cur = nowHhMm();
+    const today = todayIso();
+
+    if (ui.snoozeType && ui.snoozeUntil > 0 && nowMs >= ui.snoozeUntil) {
+      const tp = ui.snoozeType;
+      ui.snoozeType = null; ui.snoozeUntil = 0;
+      triggerAlarmModal(tp);
+      return;
+    }
+    const openKey = `${today}_O_${state.profile.openingTime}`;
+    const closeKey = `${today}_C_${state.profile.closingTime}`;
+    if (cur === state.profile.openingTime && ui.lastOpenKey !== openKey) {
+      ui.lastOpenKey = openKey;
+      triggerAlarmModal('opening');
+    } else if (cur === state.profile.closingTime && ui.lastCloseKey !== closeKey) {
+      ui.lastCloseKey = closeKey;
+      triggerAlarmModal('closing');
+    }
+  }, 4000);
+
+  // ---- Analytics Engine (Strict Multi-Currency & Online Delivered-Only) ----
+  function daysCutoff(range) {
+    const days = range === 'daily' ? 0 : range === 'weekly' ? 6 : range === 'yearly' ? 364 : 29;
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function computeSummary(range = 'monthly', targetCur = state.profile.currency, convert = false) {
+    const type = state.profile.businessType;
+    const cutoff = daysCutoff(range);
+    const pStock = state.stock.filter((s) => s.businessType === type);
+    const pSales = state.sales.filter((s) => s.businessType === type && s.date >= cutoff);
+    const pOrders = state.orders.filter((o) => o.date >= cutoff);
+    const pExp = state.expenses.filter((e) => e.businessType === type && e.date >= cutoff);
+
+    const currencies = new Set([state.profile.currency]);
+    pStock.forEach((s) => currencies.add(s.currency));
+    pSales.forEach((s) => currencies.add(s.currency));
+    pOrders.forEach((o) => currencies.add(o.currency));
+    pExp.forEach((e) => currencies.add(e.currency));
+
+    const missingRates = [];
+    const conv = (amt, from) => {
+      if (from === targetCur) return amt;
+      if (!convert) return 0;
+      const r = Number(state.exchangeRates[from]);
+      if (r > 0 && targetCur === state.profile.currency) return amt * r;
+      if (!missingRates.includes(from)) missingRates.push(from);
+      return 0;
+    };
+
+    let totalSales = 0, totalCogs = 0, totalExpenses = 0, stockValue = 0;
+    const prodMap = {};
+    const expCat = {};
+    const unitSold = {};
+    const dayMap = {};
+
+    if (type === 'online_seller') {
+      pOrders.filter((o) => o.status === 'delivered').forEach((o) => {
+        const rev = conv(o.qty * o.sellPrice, o.currency);
+        const cg = conv(o.qty * o.buyPrice, o.currency);
+        totalSales += rev;
+        totalCogs += cg;
+        const k = o.productName;
+        if (!prodMap[k]) prodMap[k] = { name: k, qty: 0, rev: 0, profit: 0 };
+        prodMap[k].qty += o.qty; prodMap[k].rev += rev; prodMap[k].profit += (rev - cg);
+        unitSold[o.unitType || 'Piece'] = (unitSold[o.unitType || 'Piece'] || 0) + o.qty;
+        if (!dayMap[o.date]) dayMap[o.date] = { date: o.date, rev: 0, net: 0 };
+        dayMap[o.date].rev += rev; dayMap[o.date].net += (rev - cg);
+      });
+    } else {
+      pSales.forEach((s) => {
+        const rev = conv(s.soldQty * s.sellPrice, s.currency);
+        const cg = conv(s.soldQty * s.buyPrice, s.currency);
+        totalSales += rev;
+        totalCogs += cg;
+        const k = s.productName;
+        if (!prodMap[k]) prodMap[k] = { name: k, qty: 0, rev: 0, profit: 0 };
+        prodMap[k].qty += s.soldQty; prodMap[k].rev += rev; prodMap[k].profit += (rev - cg);
+        unitSold[s.unitType || 'Piece'] = (unitSold[s.unitType || 'Piece'] || 0) + s.soldQty;
+        if (!dayMap[s.date]) dayMap[s.date] = { date: s.date, rev: 0, net: 0 };
+        dayMap[s.date].rev += rev; dayMap[s.date].net += (rev - cg);
+      });
+    }
+
+    pExp.forEach((e) => {
+      const a = conv(e.amount, e.currency);
+      totalExpenses += a;
+      expCat[e.category] = (expCat[e.category] || 0) + a;
+      if (!dayMap[e.date]) dayMap[e.date] = { date: e.date, rev: 0, net: 0 };
+      dayMap[e.date].net -= a;
+    });
+
+    pStock.forEach((item) => {
+      if (!isIncomplete(item)) {
+        stockValue += conv(Math.max(0, Number(item.quantity)) * Number(item.buyPrice), item.currency);
+      }
+    });
+
+    const grossProfit = totalSales - totalCogs;
+    const netIncome = grossProfit - totalExpenses;
+    const marginPct = totalSales > 0 ? (netIncome / totalSales) * 100 : 0;
+    const drafts = pStock.filter(isIncomplete).length;
+    const soldNames = new Set(Object.keys(prodMap));
+    const slowMoving = pStock.filter((i) => !isIncomplete(i) && Number(i.quantity) > 0 && !soldNames.has(i.productName));
+
+    return {
+      targetCur, totalSales, totalCogs, grossProfit, totalExpenses, netIncome, marginPct,
+      stockValue, drafts, currencies: [...currencies], missingRates,
+      pending: pOrders.filter((o) => o.status === 'pending').length,
+      transit: pOrders.filter((o) => o.status === 'in_transit').length,
+      delivered: pOrders.filter((o) => o.status === 'delivered').length,
+      returns: pOrders.filter((o) => o.status === 'returned_good' || o.status === 'returned_damaged').length,
+      topProducts: Object.values(prodMap).sort((a, b) => b.profit - a.profit).slice(0, 6),
+      slowMoving: slowMoving.slice(0, 6),
+      expCat, unitSold,
+      chart: Object.values(dayMap).sort((a, b) => a.date.localeCompare(b.date)).slice(-10)
+    };
+  }
+
+  // ---- Demo Seed (Optional only) ----
+  function loadDemoData() {
+    const c = state.profile.currency;
+    const today = todayIso();
+    const d1 = daysCutoff('weekly');
+    state.stock = [
+      { id: uid(), businessType: 'dealer', name: 'Miniket Rice', unitType: 'Sack', quantity: 14, unitSize: 50, sizeUnit: 'kg', pcsPerCarton: null, buyPrice: 3100, sellPrice: 3450, currency: c, date: today, status: 'active' },
+      { id: uid(), businessType: 'dealer', name: 'Soybean Oil 2L', unitType: 'Carton', quantity: 10, unitSize: 2, sizeUnit: 'L', pcsPerCarton: 12, buyPrice: 4200, sellPrice: 4680, currency: c, date: today, status: 'active' },
+      { id: uid(), businessType: 'dealer', name: 'Sugar Loose', unitType: 'Sack', quantity: 6, unitSize: null, sizeUnit: 'kg', pcsPerCarton: null, buyPrice: null, sellPrice: null, currency: c, date: today, status: 'draft_pending_price' },
+      { id: uid(), businessType: 'shop', name: 'Napa Extra', unitType: 'Piece', quantity: 120, unitSize: 10, sizeUnit: 'pcs', pcsPerCarton: 12, sourceUnitType: 'Carton', sourceCount: 10, buyPrice: 20, sellPrice: 25, currency: c, date: today, status: 'active' },
+      { id: uid(), businessType: 'online_seller', name: 'Cotton Panjabi', unitType: 'Piece', quantity: 22, unitSize: 1, sizeUnit: 'pcs', pcsPerCarton: null, buyPrice: 650, sellPrice: 1290, currency: c, date: today, status: 'active' }
+    ];
+    state.sales = [
+      { id: uid(), businessType: 'dealer', productName: 'Miniket Rice', unitType: 'Sack', dispatchedQty: 8, returnedQty: 1, soldQty: 7, buyPrice: 3100, sellPrice: 3450, currency: c, date: today },
+      { id: uid(), businessType: 'dealer', productName: 'Soybean Oil 2L', unitType: 'Carton', dispatchedQty: 5, returnedQty: 0, soldQty: 5, buyPrice: 4200, sellPrice: 4680, currency: c, date: d1 },
+      { id: uid(), businessType: 'shop', productName: 'Napa Extra', unitType: 'Piece', openingQty: 150, closingQty: 120, soldQty: 30, buyPrice: 20, sellPrice: 25, currency: c, date: today }
+    ];
+    state.orders = [
+      { id: uid(), ref: 'ORD-101', customer: 'Karim', productName: 'Cotton Panjabi', qty: 2, unitType: 'Piece', buyPrice: 650, sellPrice: 1290, status: 'delivered', currency: c, date: today },
+      { id: uid(), ref: 'ORD-102', customer: 'Nadia', productName: 'Cotton Panjabi', qty: 1, unitType: 'Piece', buyPrice: 650, sellPrice: 1290, status: 'in_transit', currency: c, date: today }
+    ];
+    state.expenses = [
+      { id: uid(), businessType: 'dealer', category: 'fuel', desc: 'Delivery van diesel', amount: 1200, currency: c, date: today },
+      { id: uid(), businessType: 'online_seller', category: 'ads_boost', desc: 'Facebook page boost', amount: 600, currency: c, date: today }
+    ];
+    state.profile.demoActive = true;
+    save();
+    toast(t('Sample demo data loaded', 'নমুনা ডেমো ডাটা লোড হয়েছে'));
+    render();
+  }
+
+  function clearAllToZero() {
+    state.stock = []; state.sales = []; state.orders = []; state.expenses = [];
+    state.profile.demoActive = false;
+    save();
+    toast(t('All data cleared to 0', 'সব ডাটা মুছে ০ করা হয়েছে'));
+    render();
+  }
+
+  // ---- Modals Infrastructure ----
+  const modalRoot = document.getElementById('modal-root');
+  function closeModal() { modalRoot.innerHTML = ''; }
+  function showModal(html, sheet = false, onClose = null) {
+    modalRoot.innerHTML = `<div class="modal-backdrop" id="m-bg"><div class="modal ${sheet ? 'sheet' : ''}" id="m-card">${html}</div></div>`;
+    const bg = document.getElementById('m-bg');
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) {
+        if (onClose) onClose();
+        else closeModal();
+      }
+    });
+  }
+
+  // ---- 12-Hour AM/PM Drag/Dial Alarm Clock Picker ----
+  function openTimePicker(title, initialHhMm, onConfirm) {
+    let [h24, min] = (initialHhMm || '09:00').split(':').map((x) => parseInt(x, 10));
+    if (isNaN(h24)) h24 = 9;
+    if (isNaN(min)) min = 0;
+    let period = h24 >= 12 ? 'PM' : 'AM';
+    let h12 = h24 % 12 || 12;
+    let mode = 'hour'; // hour | min
+    let textMode = false;
+
+    const renderPicker = () => {
+      const cx = 115, cy = 115, rNum = 88;
+      const value = mode === 'hour' ? h12 : min;
+      const angleDeg = mode === 'hour' ? (h12 % 12) * 30 - 90 : min * 6 - 90;
+      const angleRad = (angleDeg * Math.PI) / 180;
+      const hx = cx + rNum * Math.cos(angleRad);
+      const hy = cy + rNum * Math.sin(angleRad);
+
+      const nums = mode === 'hour'
+        ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+
+      const numSvg = nums.map((n, i) => {
+        const a = (i * 30 - 90) * Math.PI / 180;
+        const x = cx + rNum * Math.cos(a);
+        const y = cy + rNum * Math.sin(a);
+        const active = n === value;
+        const lbl = mode === 'min' ? String(n).padStart(2, '0') : String(n);
+        return `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${active ? '#ffffff' : 'currentColor'}">${lbl}</text>`;
+      }).join('');
+
+      showModal(`
+        <div class="row between" style="margin-bottom:12px;">
+          <div style="font-weight:900;font-size:17px;">⏰ ${esc(title)}</div>
+          <span class="badge">12h AM/PM</span>
+        </div>
+        <div class="dial-wrap">
+          <div class="dial-readout mono">
+            <button class="dial-seg ${mode === 'hour' ? 'active' : ''}" id="tp-h">${String(h12).padStart(2, '0')}</button>
+            <span>:</span>
+            <button class="dial-seg ${mode === 'min' ? 'active' : ''}" id="tp-m">${String(min).padStart(2, '0')}</button>
+            <div class="ampm-col">
+              <button class="ampm-btn ${period === 'AM' ? 'active' : ''}" id="tp-am">AM</button>
+              <button class="ampm-btn ${period === 'PM' ? 'active' : ''}" id="tp-pm">PM</button>
+            </div>
+          </div>
+          ${textMode ? `
+            <div class="row" style="width:100%;max-width:260px;">
+              <div class="field grow"><label>${t('Hour (1-12)', 'ঘণ্টা (১-১২)')}</label><input id="tp-ih" type="number" min="1" max="12" value="${h12}" /></div>
+              <div class="field grow"><label>${t('Min (0-59)', 'মিনিট (০-৫৯)')}</label><input id="tp-im" type="number" min="0" max="59" value="${min}" /></div>
+            </div>
+          ` : `
+            <svg width="230" height="230" viewBox="0 0 230 230" class="clock-svg" id="tp-svg">
+              <circle cx="${cx}" cy="${cy}" r="110" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2" />
+              <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="var(--primary)" stroke-width="3" />
+              <circle cx="${cx}" cy="${cy}" r="5" fill="var(--primary)" />
+              <circle cx="${hx}" cy="${hy}" r="18" fill="var(--primary)" />
+              ${numSvg}
+            </svg>
+          `}
+        </div>
+        <div class="row between" style="margin-top:14px;">
+          <button class="icon-btn" id="tp-toggle">${textMode ? '🕒' : '⌨️'}</button>
+          <div class="row">
+            <button class="btn outline sm" id="tp-cancel">${t('Cancel', 'বাতিল')}</button>
+            <button class="btn sm" id="tp-ok">${t('Save', 'সংরক্ষণ')}</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('tp-h').onclick = () => { mode = 'hour'; renderPicker(); };
+      document.getElementById('tp-m').onclick = () => { mode = 'min'; renderPicker(); };
+      document.getElementById('tp-am').onclick = () => { period = 'AM'; renderPicker(); };
+      document.getElementById('tp-pm').onclick = () => { period = 'PM'; renderPicker(); };
+      document.getElementById('tp-toggle').onclick = () => { textMode = !textMode; renderPicker(); };
+      document.getElementById('tp-cancel').onclick = closeModal;
+      document.getElementById('tp-ok').onclick = () => {
+        if (textMode) {
+          h12 = Math.max(1, Math.min(12, parseInt(document.getElementById('tp-ih').value, 10) || h12));
+          min = Math.max(0, Math.min(59, parseInt(document.getElementById('tp-im').value, 10) || 0));
+        }
+        const outH = period === 'PM' ? (h12 === 12 ? 12 : h12 + 12) : (h12 === 12 ? 0 : h12);
+        onConfirm(`${String(outH).padStart(2, '0')}:${String(min).padStart(2, '0')}`);
+        closeModal();
+      };
+
+      const svg = document.getElementById('tp-svg');
+      if (svg) {
+        let dragging = false;
+        const pickFromEvent = (e) => {
+          const rect = svg.getBoundingClientRect();
+          const dx = (e.clientX - rect.left) - cx * (rect.width / 230);
+          const dy = (e.clientY - rect.top) - cy * (rect.height / 230);
+          let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+          if (deg < 0) deg += 360;
+          if (mode === 'hour') {
+            h12 = Math.round(deg / 30) % 12 || 12;
+          } else {
+            min = Math.round(deg / 6) % 60;
+          }
+          renderPicker();
+        };
+        svg.onpointerdown = (e) => { dragging = true; svg.setPointerCapture(e.pointerId); pickFromEvent(e); };
+        svg.onpointermove = (e) => { if (dragging) pickFromEvent(e); };
+        svg.onpointerup = () => {
+          dragging = false;
+          if (mode === 'hour') { mode = 'min'; renderPicker(); }
+        };
+      }
+    };
+    renderPicker();
+  }
+
+  // ---- Currency Picker Modal ----
+  function openCurrencyPicker(selected, onSelect) {
+    let q = '';
+    const renderList = () => {
+      const ql = q.trim().toLowerCase();
+      const filtered = CURRENCIES.filter((c) => !ql || c.code.toLowerCase().includes(ql) || c.name.toLowerCase().includes(ql) || c.symbol.includes(ql));
+      const pinned = filtered.filter((c) => c.pinned);
+      const others = filtered.filter((c) => !c.pinned);
+      const itemHtml = (c) => `
+        <button class="list-item row between" style="width:100%;text-align:left;${c.code === selected ? 'border-color:var(--primary);background:var(--primary-soft);' : ''}" data-code="${c.code}">
+          <div class="row"><strong style="font-size:20px;min-width:34px;">${esc(c.symbol)}</strong><div><div style="font-weight:800;">${c.code}</div><div class="muted">${esc(c.name)}</div></div></div>
+          <span class="muted">${c.minor} dec</span>
+        </button>`;
+      showModal(`
+        <div class="row between" style="margin-bottom:10px;">
+          <div style="font-weight:900;font-size:17px;">${t('Select Currency (ISO 4217)', 'মুদ্রা নির্বাচন করুন (ISO 4217)')}</div>
+          <button class="icon-btn" id="cp-x">✕</button>
+        </div>
+        <div class="field"><input id="cp-q" placeholder="${t('Search code or name...', 'কোড বা নাম খুঁজুন...')}" value="${esc(q)}" /></div>
+        ${pinned.length ? `<div class="muted" style="font-weight:700;margin-bottom:6px;">${t('Common Currencies', 'জনপ্রিয় মুদ্রা')}</div>${pinned.map(itemHtml).join('')}` : ''}
+        ${others.length ? `<div class="muted" style="font-weight:700;margin:8px 0 6px;">${t('All ISO 4217 Currencies', 'সব মুদ্রা')}</div>${others.map(itemHtml).join('')}` : ''}
+      `, true);
+      document.getElementById('cp-x').onclick = closeModal;
+      const inp = document.getElementById('cp-q');
+      inp.focus();
+      inp.oninput = (e) => { q = e.target.value; renderList(); };
+      modalRoot.querySelectorAll('[data-code]').forEach((btn) => {
+        btn.onclick = () => { onSelect(btn.dataset.code); closeModal(); };
+      });
+    };
+    renderList();
+  }
+
+  // ---- Built-in Business Calculator Modal ----
+  function openCalculator() {
+    let tab = 'std';
+    let expr = '';
+    let result = '0';
+    let cBuy = '', cSell = '', cQty = '1', cDisc = '0';
+
+    const evalSafe = (s) => {
+      const cleaned = s.replace(/[^0-9+\-*/().% ]/g, '').replace(/%/g, '/100');
+      if (!cleaned.trim()) return '0';
+      try {
+        const val = Function(`"use strict"; return (${cleaned});`)();
+        return isFinite(val) ? String(Math.round(val * 1e6) / 1e6) : 'Error';
+      } catch { return 'Error'; }
+    };
+
+    const draw = () => {
+      if (tab === 'std') {
+        const keys = ['C', '⌫', '%', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '(', ')'];
+        showModal(`
+          <div class="row between" style="margin-bottom:10px;">
+            <div style="font-weight:900;font-size:17px;">🧮 ${t('Calculator', 'ক্যালকুলেটর')}</div>
+            <button class="icon-btn" id="calc-x">✕</button>
+          </div>
+          <div class="tabs">
+            <button class="chip active" id="ct-std">${t('Standard', 'সাধারণ')}</button>
+            <button class="chip" id="ct-biz">${t('Business', 'ব্যবসা')}</button>
+          </div>
+          <div class="calc-display mono">
+            <div class="calc-expr">${esc(expr)}</div>
+            <div class="calc-res">${esc(result)}</div>
+          </div>
+          <div class="calc-grid">
+            ${keys.map((k) => `<button class="calc-key ${k === 'C' ? 'clr' : ('/*-+%'.includes(k) ? 'op' : '')}" data-k="${k}">${k}</button>`).join('')}
+          </div>
+          <button class="btn full" style="margin-top:8px;" id="calc-eq">=</button>
+          ${state.calcHistory.length ? `<div class="hr"></div><div class="muted" style="font-weight:700;">${t('History', 'পূর্বের হিসাব')}</div>${state.calcHistory.slice(0, 4).map((h) => `<div class="muted mono">${esc(h)}</div>`).join('')}` : ''}
+        `);
+        document.getElementById('ct-biz').onclick = () => { tab = 'biz'; draw(); };
+        modalRoot.querySelectorAll('[data-k]').forEach((b) => {
+          b.onclick = () => {
+            const k = b.dataset.k;
+            if (k === 'C') { expr = ''; result = '0'; }
+            else if (k === '⌫') { expr = expr.slice(0, -1); result = evalSafe(expr); }
+            else { expr += k; result = evalSafe(expr); }
+            draw();
+          };
+        });
+        document.getElementById('calc-eq').onclick = () => {
+          result = evalSafe(expr);
+          if (expr.trim() && result !== 'Error') {
+            state.calcHistory.unshift(`${expr} = ${result}`);
+            state.calcHistory = state.calcHistory.slice(0, 12);
+            save();
+          }
+          expr = result === 'Error' ? '' : result;
+          draw();
+        };
+      } else {
+        const bp = parseFloat(cBuy) || 0;
+        const sp = parseFloat(cSell) || 0;
+        const q = parseFloat(cQty) || 0;
+        const d = parseFloat(cDisc) || 0;
+        const effSell = sp * (1 - d / 100);
+        const profit = (effSell - bp) * q;
+        const margin = effSell > 0 ? ((effSell - bp) / effSell) * 100 : 0;
+        const markup = bp > 0 ? ((effSell - bp) / bp) * 100 : 0;
+        showModal(`
+          <div class="row between" style="margin-bottom:10px;">
+            <div style="font-weight:900;font-size:17px;">🧮 ${t('Business Calculator', 'ব্যবসায়িক ক্যালকুলেটর')}</div>
+            <button class="icon-btn" id="calc-x">✕</button>
+          </div>
+          <div class="tabs">
+            <button class="chip" id="ct-std">${t('Standard', 'সাধারণ')}</button>
+            <button class="chip active" id="ct-biz">${t('Business', 'ব্যবসা')}</button>
+          </div>
+          <div class="row">
+            <div class="field grow"><label>${t('Buy Price', 'ক্রয়মূল্য')}</label><input id="cb-buy" type="number" value="${esc(cBuy)}" /></div>
+            <div class="field grow"><label>${t('Sell Price', 'বিক্রয়মূল্য')}</label><input id="cb-sell" type="number" value="${esc(cSell)}" /></div>
+          </div>
+          <div class="row">
+            <div class="field grow"><label>${t('Quantity', 'পরিমাণ')}</label><input id="cb-qty" type="number" value="${esc(cQty)}" /></div>
+            <div class="field grow"><label>${t('Discount %', 'ছাড় %')}</label><input id="cb-disc" type="number" value="${esc(cDisc)}" /></div>
+          </div>
+          <div class="card" style="background:var(--surface-2);margin-top:8px;">
+            <div class="row between"><span>${t('Net Sell / Unit', 'ছাড় বাদে বিক্রয়')}</span><strong class="mono">${fmtMoney(effSell)}</strong></div>
+            <div class="row between" style="margin-top:6px;"><span>${t('Total Profit', 'মোট লাভ')}</span><strong class="mono ${profit >= 0 ? 'profit' : 'loss'}">${fmtMoney(profit)}</strong></div>
+            <div class="row between" style="margin-top:6px;"><span>${t('Margin %', 'মার্জিন %')}</span><strong class="mono">${margin.toFixed(1)}%</strong></div>
+            <div class="row between" style="margin-top:6px;"><span>${t('Markup %', 'মার্কআপ %')}</span><strong class="mono">${markup.toFixed(1)}%</strong></div>
+          </div>
+        `);
+        document.getElementById('ct-std').onclick = () => { tab = 'std'; draw(); };
+        ['cb-buy', 'cb-sell', 'cb-qty', 'cb-disc'].forEach((id) => {
+          document.getElementById(id).oninput = (e) => {
+            if (id === 'cb-buy') cBuy = e.target.value;
+            if (id === 'cb-sell') cSell = e.target.value;
+            if (id === 'cb-qty') cQty = e.target.value;
+            if (id === 'cb-disc') cDisc = e.target.value;
+            draw();
+          };
+        });
+      }
+      document.getElementById('calc-x').onclick = closeModal;
+    };
+    draw();
+  }
+
+  // ---- Add / Edit Stock Modal (with Carton / pcs_per_carton auto-conversion for Shop/Online) ----
+  function openStockModal(existing = null) {
+    const isDealer = state.profile.businessType === 'dealer';
+    let item = existing ? { ...existing } : {
+      id: '', businessType: state.profile.businessType, name: '',
+      unitType: isDealer ? 'Sack' : 'Piece', quantity: '', unitSize: '', sizeUnit: isDealer ? 'kg' : 'pcs',
+      pcsPerCarton: '', buyPrice: '', sellPrice: '', currency: state.profile.currency,
+      date: todayIso(), status: 'active'
+    };
+
+    const draw = () => {
+      const showPpc = item.unitType === 'Carton';
+      const showSize = item.unitType === 'Sack' || item.unitType === 'Bulk Pack' || item.unitType === 'Piece';
+      showModal(`
+        <div class="row between" style="margin-bottom:10px;">
+          <div style="font-weight:900;font-size:17px;">${existing ? t('Edit Stock', 'স্টক সম্পাদনা') : t('+ Add Stock', '+ স্টক যোগ করুন')}</div>
+          <button class="icon-btn" id="sm-x">✕</button>
+        </div>
+        <div class="banner-info">${isDealer
+          ? t('Dealer mode keeps whole Sack/Carton & shows sub-unit breakdown.', 'ডিলার মোডে বস্তা/কার্টন সহ সাব-ইউনিট হিসাব দেখাবে।')
+          : t('Shop/Online mode auto-converts Cartons/Sacks into total pieces/units.', 'খুচরা/অনলাইন মোডে কার্টন/বস্তা পিস বা কেজিতে অটো-কনভার্ট হবে।')}</div>
+        <div class="field"><label>${t('Product Name', 'পণ্যের নাম')}</label><input id="sm-name" value="${esc(item.name)}" placeholder="${t('e.g. Miniket Rice', 'যেমন: মিনিকেট চাল')}" /></div>
+        <div class="row">
+          <div class="field grow"><label>${t('Unit Type', 'ইউনিট')}</label>
+            <select id="sm-unit">${UNITS.map((u) => `<option value="${u.key}" ${item.unitType === u.key ? 'selected' : ''}>${bn() ? u.bn : u.en}</option>`).join('')}</select>
+          </div>
+          <div class="field grow"><label>${t('Quantity', 'পরিমাণ')}</label><input id="sm-qty" type="number" step="any" value="${esc(item.quantity)}" /></div>
+        </div>
+        ${showPpc ? `<div class="field"><label>${t('Pcs per Carton (Required)', 'প্রতি কার্টনে পিস (আবশ্যিক)')}</label><input id="sm-ppc" type="number" value="${esc(item.pcsPerCarton ?? '')}" placeholder="e.g. 12" /></div>` : ''}
+        ${showSize ? `<div class="row">
+          <div class="field grow"><label>${t('Unit Size', 'ইউনিট সাইজ')}</label><input id="sm-size" type="number" step="any" value="${esc(item.unitSize ?? '')}" placeholder="e.g. 50" /></div>
+          <div class="field grow"><label>${t('Size Unit', 'সাইজ একক')}</label>
+            <select id="sm-sunit">${['kg', 'L', 'pcs', 'g', 'ml'].map((u) => `<option value="${u}" ${item.sizeUnit === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
+          </div>
+        </div>` : ''}
+        <div class="row">
+          <div class="field grow"><label>${t('Buy Price', 'ক্রয়মূল্য')}</label><input id="sm-buy" type="number" step="any" value="${esc(item.buyPrice ?? '')}" /></div>
+          <div class="field grow"><label>${t('Sell Price', 'বিক্রয়মূল্য')}</label><input id="sm-sell" type="number" step="any" value="${esc(item.sellPrice ?? '')}" /></div>
+        </div>
+        <div class="row">
+          <div class="field grow"><label>${t('Date', 'তারিখ')}</label><input id="sm-date" type="date" value="${esc(item.date)}" /></div>
+          <div class="field grow"><label>${t('Currency', 'মুদ্রা')}</label>
+            <button type="button" class="icon-btn" style="width:100%;" id="sm-cur">${item.currency} (${findCur(item.currency).symbol})</button>
+          </div>
+        </div>
+        <label class="row" style="margin:8px 0 12px;font-size:13px;font-weight:700;">
+          <input type="checkbox" id="sm-draft" ${item.status === 'draft_pending_price' ? 'checked' : ''} />
+          ${t('Save as Draft (Pending Price)', 'দাম বাকি রেখে ড্রাফট সেভ করুন')}
+        </label>
+        <button class="btn full" id="sm-save">${t('Save Stock', 'স্টক সংরক্ষণ করুন')}</button>
+      `, true);
+
+      const sync = () => {
+        item.name = document.getElementById('sm-name').value.trim();
+        item.unitType = document.getElementById('sm-unit').value;
+        item.quantity = document.getElementById('sm-qty').value;
+        item.pcsPerCarton = document.getElementById('sm-ppc')?.value ?? '';
+        item.unitSize = document.getElementById('sm-size')?.value ?? '';
+        item.sizeUnit = document.getElementById('sm-sunit')?.value ?? item.sizeUnit;
+        item.buyPrice = document.getElementById('sm-buy').value;
+        item.sellPrice = document.getElementById('sm-sell').value;
+        item.date = document.getElementById('sm-date').value || todayIso();
+        item.status = document.getElementById('sm-draft').checked ? 'draft_pending_price' : 'active';
+      };
+
+      document.getElementById('sm-x').onclick = closeModal;
+      document.getElementById('sm-unit').onchange = () => { sync(); draw(); };
+      document.getElementById('sm-cur').onclick = () => {
+        sync();
+        openCurrencyPicker(item.currency, (code) => { item.currency = code; draw(); });
+      };
+      document.getElementById('sm-save').onclick = () => {
+        sync();
+        if (!item.name) return toast(t('Enter product name', 'পণ্যের নাম লিখুন'));
+        let qty = parseFloat(item.quantity);
+        if (!(qty > 0)) return toast(t('Enter valid quantity', 'সঠিক পরিমাণ দিন'));
+        let ppc = item.pcsPerCarton !== '' ? parseInt(item.pcsPerCarton, 10) : null;
+        let uSize = item.unitSize !== '' ? parseFloat(item.unitSize) : null;
+        let buy = item.buyPrice !== '' ? parseFloat(item.buyPrice) : null;
+        let sell = item.sellPrice !== '' ? parseFloat(item.sellPrice) : null;
+        let finalUnit = item.unitType;
+        let srcUnit = null, srcCount = null;
+
+        // Shop & Online mode auto-breaks Carton/Sack into pcs or kg/L
+        if (!isDealer && !existing) {
+          if (item.unitType === 'Carton' && ppc > 0) {
+            srcUnit = 'Carton'; srcCount = qty; qty = qty * ppc; finalUnit = 'Piece';
+            if (buy != null) buy = +(buy / ppc).toFixed(2);
+            if (sell != null) sell = +(sell / ppc).toFixed(2);
+          } else if ((item.unitType === 'Sack' || item.unitType === 'Bulk Pack') && uSize > 0) {
+            srcUnit = item.unitType; srcCount = qty; qty = qty * uSize;
+            finalUnit = item.sizeUnit === 'L' ? 'L' : item.sizeUnit === 'kg' ? 'kg' : 'Piece';
+            if (buy != null) buy = +(buy / uSize).toFixed(2);
+            if (sell != null) sell = +(sell / uSize).toFixed(2);
+          }
+        }
+
+        const record = {
+          id: existing ? existing.id : uid(),
+          businessType: state.profile.businessType,
+          name: item.name,
+          unitType: finalUnit,
+          quantity: qty,
+          unitSize: uSize,
+          sizeUnit: item.sizeUnit,
+          pcsPerCarton: ppc,
+          sourceUnitType: existing ? existing.sourceUnitType : srcUnit,
+          sourceCount: existing ? existing.sourceCount : srcCount,
+          buyPrice: buy,
+          sellPrice: sell,
+          currency: item.currency,
+          date: item.date,
+          status: (buy == null || sell == null || item.status === 'draft_pending_price') ? 'draft_pending_price' : 'active'
+        };
+
+        if (existing) {
+          const i = state.stock.findIndex((x) => x.id === existing.id);
+          if (i >= 0) state.stock[i] = record;
+        } else {
+          state.stock.unshift(record);
+        }
+        save();
+        closeModal();
+        toast(t('Stock saved', 'স্টক সংরক্ষিত হয়েছে'));
+        render();
+      };
+    };
+    draw();
+  }
+
+  // ---- Add Expense Modal ----
+  function openExpenseModal() {
+    const cats = EXPENSE_CATS.filter((c) => c.types.includes(state.profile.businessType));
+    showModal(`
+      <div class="row between" style="margin-bottom:10px;">
+        <div style="font-weight:900;font-size:17px;">${t('+ Add Expense', '+ খরচ যোগ করুন')}</div>
+        <button class="icon-btn" id="em-x">✕</button>
+      </div>
+      <div class="field"><label>${t('Category', 'খরচের খাত')}</label>
+        <select id="em-cat">${cats.map((c) => `<option value="${c.key}">${bn() ? c.bn : c.en}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>${t('Description', 'বিবরণ')}</label><input id="em-desc" placeholder="${t('e.g. Delivery fuel', 'যেমন: ভ্যানের তেল')}" /></div>
+      <div class="row">
+        <div class="field grow"><label>${t('Amount', 'পরিমাণ')} (${findCur(state.profile.currency).symbol})</label><input id="em-amt" type="number" step="any" /></div>
+        <div class="field grow"><label>${t('Date', 'তারিখ')}</label><input id="em-date" type="date" value="${todayIso()}" /></div>
+      </div>
+      <button class="btn full" id="em-save">${t('Save Expense', 'খরচ সংরক্ষণ করুন')}</button>
+    `, true);
+    document.getElementById('em-x').onclick = closeModal;
+    document.getElementById('em-save').onclick = () => {
+      const amt = parseFloat(document.getElementById('em-amt').value);
+      if (!(amt > 0)) return toast(t('Enter valid amount', 'সঠিক টাকা লিখুন'));
+      state.expenses.unshift({
+        id: uid(),
+        businessType: state.profile.businessType,
+        category: document.getElementById('em-cat').value,
+        desc: document.getElementById('em-desc').value.trim() || t('Expense', 'খরচ'),
+        amount: amt,
+        currency: state.profile.currency,
+        date: document.getElementById('em-date').value || todayIso()
+      });
+      save(); closeModal(); toast(t('Expense added', 'খরচ সংরক্ষিত হয়েছে')); render();
+    };
+  }
+
+  // ---- Add Online Order Modal ----
+  function openOrderModal() {
+    const activeStock = state.stock.filter((s) => s.businessType === state.profile.businessType && !isIncomplete(s));
+    showModal(`
+      <div class="row between" style="margin-bottom:10px;">
+        <div style="font-weight:900;font-size:17px;">${t('+ New Online Order', '+ নতুন অনলাইন অর্ডার')}</div>
+        <button class="icon-btn" id="om-x">✕</button>
+      </div>
+      <div class="field"><label>${t('Customer Name', 'ক্রেতার নাম')}</label><input id="om-cust" placeholder="e.g. Rahim" /></div>
+      ${activeStock.length ? `<div class="field"><label>${t('Pick from Stock', 'স্টক থেকে বাছুন')}</label>
+        <select id="om-pick"><option value="">-- Manual --</option>${activeStock.map((s) => `<option value="${s.id}">${esc(s.name)} (${fmtQty(s.quantity)} ${unitLabel(s.unitType)})</option>`).join('')}</select></div>` : ''}
+      <div class="field"><label>${t('Product Name', 'পণ্যের নাম')}</label><input id="om-prod" /></div>
+      <div class="row">
+        <div class="field grow"><label>${t('Qty', 'পরিমাণ')}</label><input id="om-qty" type="number" value="1" /></div>
+        <div class="field grow"><label>${t('Buy Price', 'ক্রয়মূল্য')}</label><input id="om-buy" type="number" /></div>
+        <div class="field grow"><label>${t('Sell Price', 'বিক্রয়মূল্য')}</label><input id="om-sell" type="number" /></div>
+      </div>
+      <div class="field"><label>${t('Status', 'স্ট্যাটাস')}</label>
+        <select id="om-st">${ORDER_STATUSES.map((s) => `<option value="${s.key}">${bn() ? s.bn : s.en}</option>`).join('')}</select>
+      </div>
+      <button class="btn full" id="om-save">${t('Create Order', 'অর্ডার তৈরি করুন')}</button>
+    `, true);
+    document.getElementById('om-x').onclick = closeModal;
+    const pick = document.getElementById('om-pick');
+    if (pick) {
+      pick.onchange = () => {
+        const it = activeStock.find((x) => x.id === pick.value);
+        if (it) {
+          document.getElementById('om-prod').value = it.name;
+          document.getElementById('om-buy').value = it.buyPrice;
+          document.getElementById('om-sell').value = it.sellPrice;
+        }
+      };
+    }
+    document.getElementById('om-save').onclick = () => {
+      const prod = document.getElementById('om-prod').value.trim();
+      const qty = parseFloat(document.getElementById('om-qty').value) || 0;
+      const buy = parseFloat(document.getElementById('om-buy').value) || 0;
+      const sell = parseFloat(document.getElementById('om-sell').value) || 0;
+      const status = document.getElementById('om-st').value;
+      if (!prod || !(qty > 0)) return toast(t('Fill product & qty', 'পণ্য ও পরিমাণ দিন'));
+      const order = {
+        id: uid(), ref: 'ORD-' + (100 + state.orders.length + 1),
+        customer: document.getElementById('om-cust').value.trim() || 'Customer',
+        productName: prod, qty, unitType: 'Piece', buyPrice: buy, sellPrice: sell,
+        status, currency: state.profile.currency, date: todayIso()
+      };
+      state.orders.unshift(order);
+      if (status === 'delivered') {
+        const stItem = state.stock.find((s) => s.businessType === 'online_seller' && s.name === prod);
+        if (stItem) stItem.quantity = Math.max(0, stItem.quantity - qty);
+      }
+      save(); closeModal(); toast(t('Order created', 'অর্ডার তৈরি হয়েছে')); render();
+    };
+  }
+
+  // ---- Settings & Editable Profile Sheet (with বাংলা / English + Alarms + Backup) ----
+  function openSettings() {
+    const p = state.profile;
+    showModal(`
+      <div class="row between" style="margin-bottom:10px;">
+        <div style="font-weight:900;font-size:19px;">⚙️ ${t('Settings & Profile', 'সেটিংস ও প্রোফাইল')}</div>
+        <button class="icon-btn" id="st-x">✕</button>
+      </div>
+
+      <!-- Language Selector inside Settings -->
+      <div class="card" style="background:var(--primary-soft);border-color:var(--primary);">
+        <div style="font-weight:800;margin-bottom:8px;">🌐 ${t('Language / ভাষা', 'ভাষা (Language)')}</div>
+        <div class="row">
+          <button class="btn ${p.lang === 'bn' ? '' : 'outline'} grow" id="st-lang-bn">বাংলা</button>
+          <button class="btn ${p.lang === 'en' ? '' : 'outline'} grow" id="st-lang-en">English</button>
+        </div>
+      </div>
+
+      <!-- Edit Business Name, Owner, Type, Opening/Closing Times -->
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:8px;">🏪 ${t('Edit Business Profile', 'ব্যবসার তথ্য এডিট করুন')}</div>
+        <div class="field"><label>${t('Business Name', 'ব্যবসার নাম')}</label><input id="st-bname" value="${esc(p.businessName)}" /></div>
+        <div class="field"><label>${t('Owner Name', 'মালিকের নাম')}</label><input id="st-owner" value="${esc(p.ownerName)}" /></div>
+        <div class="field"><label>${t('Business Type', 'ব্যবসার ধরন')}</label>
+          <select id="st-type">${BUSINESS_TYPES.map((b) => `<option value="${b.key}" ${p.businessType === b.key ? 'selected' : ''}>${bn() ? b.bn : b.en}</option>`).join('')}</select>
+        </div>
+        <button type="button" class="time-selector" id="st-open-btn">
+          <div><div style="font-weight:800;">⏰ ${t('Opening Time', 'দৈনিক খোলার সময়')}</div><div class="muted">${t('Tap dial to set (AM/PM)', 'ডায়াল ঘড়ি দিয়ে সেট করুন')}</div></div>
+          <span class="time-pill mono">${fmtTime12(p.openingTime)}</span>
+        </button>
+        <button type="button" class="time-selector" id="st-close-btn">
+          <div><div style="font-weight:800;">🔔 ${t('Closing Time', 'দৈনিক ক্লোজিং সময়')}</div><div class="muted">${t('Tap dial to set (AM/PM)', 'ডায়াল ঘড়ি দিয়ে সেট করুন')}</div></div>
+          <span class="time-pill mono">${fmtTime12(p.closingTime)}</span>
+        </button>
+        <div class="row">
+          <button type="button" class="btn outline grow" id="st-cur">${findCur(p.currency).symbol} ${p.currency}</button>
+          <button type="button" class="btn grow" id="st-save-prof">${t('Save Profile', 'সংরক্ষণ')}</button>
+        </div>
+      </div>
+
+      <!-- Opening & Closing Alarm Controls -->
+      <div class="card">
+        <div class="row between">
+          <div>
+            <div style="font-weight:800;">🔔 ${t('Opening & Closing Alarms', 'খোলা ও ক্লোজিং অ্যালার্ম')}</div>
+            <div class="muted mono" id="live-clock-label">${bn() ? 'বর্তমান সময়: ' : 'Clock now: '}${fmtTime12(nowHhMm())}</div>
+          </div>
+          <label class="row" style="font-weight:700;"><input type="checkbox" id="st-alarm-on" ${p.alarmEnabled ? 'checked' : ''} /></label>
+        </div>
+        <div class="row wrap" style="margin:10px 0;">
+          ${RINGTONES.map((r) => `<button class="chip ${p.ringtone === r.key ? 'active' : ''}" data-rt="${r.key}">${bn() ? r.bn : r.en}</button>`).join('')}
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <span class="muted">${t('Volume', 'ভলিউম')}</span>
+          <input type="range" min="0.1" max="1" step="0.05" value="${p.volume}" id="st-vol" class="grow" />
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn sm grow" id="st-test-snd">🔊 ${t('Test Sound', 'অ্যালার্ম টেস্ট')}</button>
+          <button class="btn outline sm grow" id="st-stop-snd">⏹ ${t('Stop', 'বন্ধ')}</button>
+        </div>
+        <div class="row">
+          <button class="btn outline sm grow" id="st-test-open">${t('Test Opening', 'Opening টেস্ট')}</button>
+          <button class="btn outline sm grow" id="st-test-close">${t('Test Closing', 'Closing টেস্ট')}</button>
+        </div>
+        <div class="muted" style="margin-top:8px;">Opening: <strong>${alarmHeadline('opening')}</strong> · Closing: <strong>${alarmHeadline('closing')}</strong></div>
+      </div>
+
+      <!-- Theme, Backup, Demo & Reset -->
+      <div class="card">
+        <div class="row between" style="margin-bottom:10px;">
+          <span style="font-weight:800;">🌓 ${t('Dark Mode', 'ডার্ক মোড')}</span>
+          <input type="checkbox" id="st-dark" ${p.dark ? 'checked' : ''} />
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn outline sm grow" id="st-exp">⬇ Export .json</button>
+          <button class="btn outline sm grow" id="st-imp">⬆ Import .json</button>
+        </div>
+        ${state.admin.enableDemoToggle ? `<div class="row" style="margin-bottom:8px;">
+          <button class="btn soft sm grow" id="st-demo">${t('Load Demo Data', 'ডেমো ডাটা লোড')}</button>
+          <button class="btn danger sm grow" id="st-clear">${t('Clear All to 0', 'সব মুছে ০ করুন')}</button>
+        </div>` : ''}
+        <button class="btn outline sm full" id="st-admin" style="opacity:0.7;">Admin Console · v2.0</button>
+      </div>
+    `, true);
+
+    document.getElementById('st-x').onclick = closeModal;
+    document.getElementById('st-lang-bn').onclick = () => { state.profile.lang = 'bn'; save(); openSettings(); render(); };
+    document.getElementById('st-lang-en').onclick = () => { state.profile.lang = 'en'; save(); openSettings(); render(); };
+    document.getElementById('st-open-btn').onclick = () => {
+      openTimePicker(t('Daily Opening Time', 'দৈনিক খোলার সময়'), state.profile.openingTime, (val) => {
+        state.profile.openingTime = val; save(); openSettings(); render();
+      });
+    };
+    document.getElementById('st-close-btn').onclick = () => {
+      openTimePicker(t('Daily Closing Time', 'দৈনিক ক্লোজিং সময়'), state.profile.closingTime, (val) => {
+        state.profile.closingTime = val; save(); openSettings(); render();
+      });
+    };
+    document.getElementById('st-cur').onclick = () => {
+      openCurrencyPicker(state.profile.currency, (code) => { state.profile.currency = code; save(); openSettings(); render(); });
+    };
+    document.getElementById('st-save-prof').onclick = () => {
+      state.profile.businessName = document.getElementById('st-bname').value.trim() || state.profile.businessName || 'Byabsha';
+      state.profile.ownerName = document.getElementById('st-owner').value.trim() || 'Owner';
+      state.profile.businessType = document.getElementById('st-type').value;
+      save(); toast(t('Profile saved', 'ব্যবসার তথ্য সংরক্ষিত হয়েছে')); closeModal(); render();
+    };
+    document.getElementById('st-alarm-on').onchange = (e) => { state.profile.alarmEnabled = e.target.checked; save(); };
+    modalRoot.querySelectorAll('[data-rt]').forEach((b) => {
+      b.onclick = () => { state.profile.ringtone = b.dataset.rt; save(); openSettings(); };
+    });
+    document.getElementById('st-vol').oninput = (e) => { state.profile.volume = parseFloat(e.target.value); save(); };
+    document.getElementById('st-test-snd').onclick = () => {
+      const ok = playAlarmBurst(state.profile.ringtone, state.profile.volume);
+      toast(ok ? t('Playing alarm sound!', 'অ্যালার্ম সাউন্ড বাজছে!') : t('Audio blocked by browser', 'ব্রাউজারে অডিও ব্লক আছে'));
+    };
+    document.getElementById('st-stop-snd').onclick = stopAlarm;
+    document.getElementById('st-test-open').onclick = () => { closeModal(); triggerAlarmModal('opening'); };
+    document.getElementById('st-test-close').onclick = () => { closeModal(); triggerAlarmModal('closing'); };
+    document.getElementById('st-dark').onchange = (e) => { state.profile.dark = e.target.checked; save(); };
+    document.getElementById('st-exp').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `byabsha_backup_${todayIso()}.json`;
+      a.click();
+      toast(t('Backup exported', 'ব্যাকআপ এক্সপোর্ট হয়েছে'));
+    };
+    document.getElementById('st-imp').onclick = () => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'application/json';
+      inp.onchange = () => {
+        const f = inp.files[0]; if (!f) return;
+        f.text().then((raw) => {
+          try {
+            const parsed = JSON.parse(raw);
+            state = { ...defaultState(), ...parsed };
+            save(); closeModal(); toast(t('Backup imported', 'ব্যাকআপ ইম্পোর্ট হয়েছে')); render();
+          } catch { toast(t('Invalid JSON file', 'সঠিক JSON ফাইল নয়')); }
+        });
+      };
+      inp.click();
+    };
+    const demoBtn = document.getElementById('st-demo');
+    if (demoBtn) demoBtn.onclick = () => { closeModal(); loadDemoData(); };
+    const clrBtn = document.getElementById('st-clear');
+    if (clrBtn) clrBtn.onclick = () => { closeModal(); clearAllToZero(); };
+    document.getElementById('st-admin').onclick = openAdminPanel;
+  }
+
+  // ---- Hidden Gmail Admin Panel (no access to user ledger!) ----
+  function openAdminPanel() {
+    let unlocked = false;
+    const draw = () => {
+      if (!unlocked) {
+        showModal(`
+          <div class="row between" style="margin-bottom:10px;">
+            <div style="font-weight:900;font-size:17px;">🛡 ${t('Hidden Admin Panel', 'হিডেন অ্যাডমিন প্যানেল')}</div>
+            <button class="icon-btn" id="ad-x">✕</button>
+          </div>
+          <div class="banner-info">${t('User offline ledgers are strictly excluded from this panel.', 'ব্যবহারকারীর অফলাইন লেজার এখানে কখনো প্রদর্শিত হয় না।')}</div>
+          <div class="field"><label>${t('Verify Admin Email', 'অ্যাডমিন Gmail যাচাই করুন')}</label><input id="ad-mail" placeholder="admin@gmail.com" /></div>
+          <button class="btn full" id="ad-go">${t('Unlock Console', 'খুলুন')}</button>
+        `);
+        document.getElementById('ad-x').onclick = closeModal;
+        document.getElementById('ad-go').onclick = () => {
+          const val = document.getElementById('ad-mail').value.trim().toLowerCase();
+          if (val === state.admin.email.toLowerCase()) { unlocked = true; draw(); }
+          else toast(t('Unauthorized email', 'ইমেইল মিলেনি'));
+        };
+      } else {
+        showModal(`
+          <div class="row between" style="margin-bottom:10px;">
+            <div style="font-weight:900;font-size:17px;">🛡 ${t('Admin Configuration', 'অ্যাডমিন কনফিগারেশন')}</div>
+            <button class="icon-btn" id="ad-x">✕</button>
+          </div>
+          <label class="row between" style="margin:8px 0;"><span>Enable Mustafa ABI</span><input type="checkbox" id="ad-abi" ${state.admin.enableAbi ? 'checked' : ''} /></label>
+          <label class="row between" style="margin:8px 0;"><span>Enable Analytics</span><input type="checkbox" id="ad-ana" ${state.admin.enableAnalytics ? 'checked' : ''} /></label>
+          <label class="row between" style="margin:8px 0;"><span>Enable Demo Data Toggle</span><input type="checkbox" id="ad-dem" ${state.admin.enableDemoToggle ? 'checked' : ''} /></label>
+          <div class="field"><label>Broadcast Notice</label><input id="ad-not" value="${esc(state.admin.notice)}" /></div>
+          <button class="btn full" id="ad-save">${t('Save Config', 'সংরক্ষণ')}</button>
+        `);
+        document.getElementById('ad-x').onclick = closeModal;
+        document.getElementById('ad-save').onclick = () => {
+          state.admin.enableAbi = document.getElementById('ad-abi').checked;
+          state.admin.enableAnalytics = document.getElementById('ad-ana').checked;
+          state.admin.enableDemoToggle = document.getElementById('ad-dem').checked;
+          state.admin.notice = document.getElementById('ad-not').value.trim();
+          save(); closeModal(); toast(t('Admin settings saved', 'সংরক্ষিত হয়েছে')); render();
+        };
+      }
+    };
+    draw();
+  }
+
+  // ---- Alarm Modal ----
+  function renderAlarmModal() {
+    if (!ui.activeAlarm) return;
+    const type = ui.activeAlarm;
+    const time = type === 'opening' ? state.profile.openingTime : state.profile.closingTime;
+    const headline = alarmHeadline(type);
+    const sub = alarmSubtitle(type);
+    showModal(`
+      <div class="alarm-head ${type === 'closing' ? 'closing' : ''}">
+        <div style="font-size:40px;">${type === 'opening' ? '⏰' : '🔔'}</div>
+        <div class="alarm-time-big mono">${fmtTime12(time)}</div>
+        <div class="alarm-msg-big">${esc(headline)}</div>
+      </div>
+      <div style="padding:18px;text-align:center;">
+        <p class="muted" style="font-size:14px;margin:0 0 14px;">${esc(sub)}</p>
+        ${type === 'closing' ? `<button class="btn secondary full" style="margin-bottom:8px;" id="al-close-go">🧾 ${t('Open Closing', 'ক্লোজিং খুলুন')}</button>` : ''}
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn outline grow" id="al-snooze">💤 ${t('Snooze (5 min)', 'স্নুজ (৫ মিনিট)')}</button>
+          <button class="btn grow" id="al-dismiss">🔕 ${t('Dismiss', 'বন্ধ করুন')}</button>
+        </div>
+        <button class="btn soft sm full" id="al-copy">📋 ${t('Copy Reminder', 'রিমাইন্ডার কপি করুন')}</button>
+      </div>
+    `, false, () => { stopAlarm(); ui.activeAlarm = null; closeModal(); });
+    document.getElementById('m-card').classList.add('alarm-card');
+
+    document.getElementById('al-dismiss').onclick = () => { stopAlarm(); ui.activeAlarm = null; closeModal(); };
+    document.getElementById('al-snooze').onclick = () => {
+      stopAlarm();
+      ui.snoozeType = type; ui.snoozeUntil = Date.now() + 5 * 60 * 1000;
+      ui.activeAlarm = null; closeModal();
+      toast(t('Snoozed for 5 minutes', '৫ মিনিট পর আবার বাজবে'));
+    };
+    const cg = document.getElementById('al-close-go');
+    if (cg) cg.onclick = () => { stopAlarm(); ui.activeAlarm = null; closeModal(); ui.tab = 'sales'; ui.salesTab = 'closing'; render(); };
+    document.getElementById('al-copy').onclick = () => {
+      const txt = `${state.profile.businessName}: ${headline} (${fmtTime12(time)})`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast(t('Reminder copied!', 'রিমাইন্ডার কপি হয়েছে!'));
+    };
+  }
+
+  // ---- Mustafa ABI Offline Advisor (6-book mindset + real ledger grounding + 3 dynamic questions) ----
+  function abiSuggestedQuestions(sum) {
+    if (state.stock.length === 0) {
+      return bn()
+        ? ['কীভাবে প্রথম স্টক ও কার্টন হিসাব যোগ করবো?', 'শুরুতে কত টাকা পুঁজি নিয়ে লাভ বাড়ানো যায়?', 'Byabsha অ্যাপের ক্লোজিং ও অ্যালার্ম কীভাবে কাজ করে?']
+        : ['How do I add my first stock & carton breakdown?', 'How should I start small to protect profit?', 'How do Opening/Closing alarms and EOD closing work?'];
+    }
+    if (sum.drafts > 0) {
+      return bn()
+        ? [`আমার ${sum.drafts}টি ড্রাফট পণ্যের দাম কীভাবে ঠিক করবো?`, 'লাভ বাড়াতে কোন পণ্যে ফোকাস করা উচিত?', 'খরচ কমিয়ে নিট আয় বাড়ানোর উপায় কী?']
+        : [`How should I price my ${sum.drafts} pending draft item(s)?`, 'Which product drives the best margin?', 'How can I reduce expenses to grow net income?'];
+    }
+    return bn()
+      ? ['আমার বর্তমান লাভ-ক্ষতি ও মার্জিন কেমন?', 'ধীরগতির স্টক থেকে নগদ টাকা ফেরানোর সেরা উপায় কী?', 'ব্যবসা বড় করতে আমার পরের ৩টি পদক্ষেপ কী হওয়া উচিত?']
+      : ['How is my current profit margin looking?', 'How can I unlock cash from slow-moving stock?', 'What should my next 3 growth steps be?'];
+  }
+
+  function answerMustafaLocal(question) {
+    const sum = computeSummary('monthly', state.profile.currency, state.convertToBase);
+    const ql = question.toLowerCase();
+    const facts = bn()
+      ? `📊 **আপনার বর্তমান হিসাব (৩০ দিন):**\n• মোট বিক্রি: ${fmtMoney(sum.totalSales, sum.targetCur)}\n• স্টকের মূল্য: ${fmtMoney(sum.stockValue, sum.targetCur)}\n• খরচ: ${fmtMoney(sum.totalExpenses, sum.targetCur)}\n• নিট লাভ/ক্ষতি: ${fmtMoney(sum.netIncome, sum.targetCur)} (${sum.marginPct.toFixed(1)}% মার্জিন)\n• ড্রাফট পণ্য: ${sum.drafts}টি`
+      : `📊 **Your Real Ledger Facts (30 days):**\n• Total Sales: ${fmtMoney(sum.totalSales, sum.targetCur)}\n• Stock Value: ${fmtMoney(sum.stockValue, sum.targetCur)}\n• Expenses: ${fmtMoney(sum.totalExpenses, sum.targetCur)}\n• Net Profit/Loss: ${fmtMoney(sum.netIncome, sum.targetCur)} (${sum.marginPct.toFixed(1)}% margin)\n• Draft items: ${sum.drafts}`;
+
+    let advice = '';
+    if (ql.includes('app') || ql.includes('অ্যাপ') || ql.includes('alarm') || ql.includes('অ্যালার্ম') || ql.includes('ক্লোজিং') || ql.includes('closing') || ql.includes('প্রথম স্টক')) {
+      advice = bn()
+        ? `🧭 **Mustafa-র অ্যাপ গাইড:**\n১) **স্টক ট্যাব:** + স্টক যোগ বাটনে ট্যাপ করুন। কার্টন নিলে প্রতি কার্টনে পিস দিন — দোকান/অনলাইন মোডে অটো-কনভার্ট হবে।\n২) **বিক্রি ও ক্লোজিং:** প্রতি রাতে দিনের শেষে Dispatched − Returned বা Opening − Closing দিয়ে ক্লোজিং সেভ করুন।\n৩) **অ্যালার্ম:** Settings থেকে ১২-ঘণ্টার AM/PM ঘড়িতে Opening ও Closing সময় সেট করুন। Opening-এ '${alarmHeadline('opening')}' এবং Closing-এ '${alarmHeadline('closing')}' বাজবে।\n৪) **ব্যাকআপ:** Settings > Export .json দিয়ে সব হিসাব নিরাপদে সংরক্ষণ করুন।`
+        : `🧭 **Mustafa's App Guide:**\n1) **Stock:** Tap + Add Stock. Enter pcs_per_carton for Cartons; Shop/Online auto-breaks them into pcs.\n2) **Closing:** Use Sales > Closing nightly (Dispatched − Returned or Opening − Closing).\n3) **Alarms:** Set Opening & Closing in Settings with the 12h AM/PM dial picker.\n4) **Backup:** Use Settings > Export .json to back up everything offline.`;
+    } else if (sum.stockValue === 0 && sum.totalSales === 0) {
+      advice = bn()
+        ? `💡 **Mustafa-র মাইন্ডসেট পরামর্শ (Lean Startup + Rich Dad):**\nএখনো কোনো স্টক বা বিক্রি নেই, তাই আপনার হিসাব ০ দেখাচ্ছে — এটাই সঠিক। আগে ছোট লটে দ্রুত বিক্রি হওয়া ৩–৫টি পণ্য যোগ করুন, প্রতিটি পণ্যের আসল ক্রয়মূল্য ও খরচ হিসাব করুন, তারপর বড় স্টকে পুঁজি লাগান।`
+        : `💡 **Mustafa's Mindset Advice (Lean Startup + Rich Dad):**\nYour ledger is cleanly at 0. Start with 3–5 fast-moving products in small batches, track real buy price and expenses first, and only scale inventory after cash turns over consistently.`;
+    } else if (ql.includes('ধীর') || ql.includes('slow') || ql.includes('cash') || ql.includes('নগদ')) {
+      const slowNames = sum.slowMoving.map((i) => i.name).join(', ') || t('none right now', 'এই মুহূর্তে নেই');
+      advice = bn()
+        ? `💡 **Mustafa-র পরামর্শ (Psychology of Money):**\nধীরগতির স্টক: ${slowNames}। আটকে থাকা নগদ টাকা ফেরাতে বান্ডেল অফার বা সীমিত সময়ের ছাড় দিন এবং সেই টাকা বেশি মার্জিন ও দ্রুত বিক্রি হওয়া পণ্যে পুনর্বিনিয়োগ করুন।`
+        : `💡 **Mustafa's Advice (Psychology of Money):**\nSlow-moving items: ${slowNames}. Run a small bundle or limited discount to turn idle stock back into cash, then reinvest in higher-turnover winners.`;
+    } else {
+      const top = sum.topProducts[0];
+      const topLine = top ? (bn() ? `শীর্ষ লাভজনক পণ্য: **${top.name}** (${fmtMoney(top.profit, sum.targetCur)})।` : `Top profit driver: **${top.name}** (${fmtMoney(top.profit, sum.targetCur)}).`) : '';
+      advice = bn()
+        ? `💡 **Mustafa-র মাইন্ডসেট পরামর্শ (৬টি বইয়ের সারাংশ):**\n${topLine} মোট বিক্রির চেয়ে **নিট ক্যাশফ্লো ও মার্জিন** রক্ষা করুন। ${sum.drafts > 0 ? `প্রথমে ${sum.drafts}টি ড্রাফট পণ্যের সঠিক দাম আপডেট করুন যাতে স্টক ভ্যালু নির্ভুল থাকে। ` : ''}প্রতিদিন ক্লোজিং করে ছোট ছোট অপচয় বন্ধ করলে (Atomic Habits) দীর্ঘমেয়াদে লাভ বহুগুণ বাড়বে।`
+        : `💡 **Mustafa's Mindset Advice (6-book pack):**\n${topLine} Focus on **net cashflow and margin**, not just revenue. ${sum.drafts > 0 ? `Complete pricing on your ${sum.drafts} draft item(s) first so stock valuation stays accurate. ` : ''}Consistent daily closing habits (Atomic Habits) compound real profit over time.`;
+    }
+
+    return `${facts}\n\n${advice}\n\n_(Offline single-file Mustafa ABI · 6-book mindset pack)_`;
+  }
+
+  // ---- Screen Renderers ----
+  function renderOnboarding() {
+    const step = ui.onboardStep;
+    const cur = findCur(ui.obCurrency);
+    document.getElementById('root').innerHTML = `
+      <div class="app-shell">
+        <div class="topbar">
+          <div class="brand">
+            <div class="logo-btn">B</div>
+            <div><div class="brand-title">Byabsha</div><div class="badge">Step ${step} of 2 · Offline-First</div></div>
+          </div>
+          <button class="icon-btn" id="ob-lang">${bn() ? 'EN' : 'বাংলা'}</button>
+        </div>
+
+        ${step === 1 ? `
+          <div style="margin:10px 0 14px;">
+            <h1 style="margin:0 0 6px;font-size:24px;">${t('Choose Business Type', '১. ব্যবসার ধরন নির্বাচন করুন')}</h1>
+            <p class="muted" style="margin:0;font-size:13px;">${t('100% offline ledger saved in your browser. Zero fake data.', '১০০% অফলাইন হিসাব আপনার ব্রাউজারেই সংরক্ষিত থাকবে।')}</p>
+          </div>
+          ${BUSINESS_TYPES.map((b) => `
+            <button class="type-card ${ui.obType === b.key ? 'selected' : ''}" data-btype="${b.key}">
+              <div class="row">
+                <span style="font-size:28px;">${b.icon}</span>
+                <div class="grow">
+                  <div style="font-weight:900;font-size:16px;">${bn() ? b.bn : b.en}</div>
+                  <div class="muted" style="color:inherit;opacity:0.8;">${bn() ? b.subBn : b.subEn}</div>
+                </div>
+                ${ui.obType === b.key ? '<strong>✓</strong>' : ''}
+              </div>
+              ${b.key === 'shop' && ui.obType === 'shop' ? `
+                <div class="row wrap" style="margin-top:10px;">
+                  ${SHOP_SUBTYPES.map((s) => `<span class="chip ${ui.obSubtype === s.key ? 'active' : ''}" data-sub="${s.key}">${bn() ? s.bn : s.en}</span>`).join('')}
+                </div>` : ''}
+            </button>
+          `).join('')}
+          <button class="btn full" style="margin-top:8px;" id="ob-next">${t('Continue →', 'পরবর্তী ধাপ →')}</button>
+        ` : `
+          <div class="row" style="margin-bottom:10px;">
+            <button class="icon-btn" id="ob-back">←</button>
+            <h1 style="margin:0;font-size:22px;">${t('Setup Your Business Profile', 'ব্যবসার প্রোফাইল সেট করুন')}</h1>
+          </div>
+          <div class="card">
+            <div class="field"><label>${t('Business / Shop / Page Name', 'ব্যবসা / দোকান / পেজের নাম')}</label><input id="ob-name" value="${esc(ui.obName)}" placeholder="${t('e.g. Rahman Traders', 'যেমন: রহমান ট্রেডার্স')}" /></div>
+            <div class="field"><label>${t('Owner Name', 'মালিকের নাম')}</label><input id="ob-owner" value="${esc(ui.obOwner)}" placeholder="${t('Your name', 'আপনার নাম')}" /></div>
+            <div class="field"><label>${t('Default Currency (ISO 4217)', 'প্রধান মুদ্রা (ISO 4217)')}</label>
+              <button type="button" class="time-selector" id="ob-cur-btn">
+                <strong>${cur.symbol} ${cur.code} · ${cur.name}</strong><span>▾</span>
+              </button>
+            </div>
+            <button type="button" class="time-selector" id="ob-open-btn">
+              <div><div style="font-weight:800;">⏰ ${t('Daily Opening Time', 'দৈনিক খোলার সময়')}</div><div class="muted">${t('Tap dial to set (AM/PM)', 'ডায়াল ঘড়ি দিয়ে সেট করুন')}</div></div>
+              <span class="time-pill mono">${fmtTime12(ui.obOpen)}</span>
+            </button>
+            <button type="button" class="time-selector" id="ob-close-btn">
+              <div><div style="font-weight:800;">🔔 ${t('Daily Closing Time', 'দৈনিক ক্লোজিং সময়')}</div><div class="muted">${t('Tap dial to set (AM/PM)', 'ডায়াল ঘড়ি দিয়ে সেট করুন')}</div></div>
+              <span class="time-pill mono">${fmtTime12(ui.obClose)}</span>
+            </button>
+            <label class="row" style="font-size:13px;font-weight:600;margin-top:6px;">
+              <input type="checkbox" id="ob-demo" ${ui.obDemo ? 'checked' : ''} />
+              ${t('Optional: Load sample demo data (starts empty when off)', 'ঐচ্ছিক: ডেমো নমুনা ডাটা যোগ করুন (বন্ধ রাখলে ০ থেকে শুরু হবে)')}
+            </label>
+          </div>
+          <button class="btn full" id="ob-done">${t('Open Dashboard →', 'ড্যাশবোর্ডে প্রবেশ করুন →')}</button>
+        `}
+      </div>
+    `;
+
+    document.getElementById('ob-lang').onclick = () => { state.profile.lang = bn() ? 'en' : 'bn'; save(); render(); };
+    if (step === 1) {
+      document.querySelectorAll('[data-btype]').forEach((el) => {
+        el.onclick = (e) => {
+          const sub = e.target.closest('[data-sub]');
+          if (sub) { ui.obSubtype = sub.dataset.sub; render(); return; }
+          ui.obType = el.dataset.btype; render();
+        };
+      });
+      document.getElementById('ob-next').onclick = () => { ui.onboardStep = 2; render(); };
+    } else {
+      document.getElementById('ob-back').onclick = () => { ui.onboardStep = 1; render(); };
+      document.getElementById('ob-name').oninput = (e) => ui.obName = e.target.value;
+      document.getElementById('ob-owner').oninput = (e) => ui.obOwner = e.target.value;
+      document.getElementById('ob-demo').onchange = (e) => ui.obDemo = e.target.checked;
+      document.getElementById('ob-cur-btn').onclick = () => openCurrencyPicker(ui.obCurrency, (code) => { ui.obCurrency = code; render(); });
+      document.getElementById('ob-open-btn').onclick = () => openTimePicker(t('Daily Opening Time', 'দৈনিক খোলার সময়'), ui.obOpen, (v) => { ui.obOpen = v; render(); });
+      document.getElementById('ob-close-btn').onclick = () => openTimePicker(t('Daily Closing Time', 'দৈনিক ক্লোজিং সময়'), ui.obClose, (v) => { ui.obClose = v; render(); });
+      document.getElementById('ob-done').onclick = () => {
+        const defName = ui.obType === 'dealer' ? t('Rahman Traders', 'রহমান ট্রেডার্স') : ui.obType === 'shop' ? t('Asha Store', 'আশা স্টোর') : t('Dhaka Style Page', 'ঢাকা স্টাইল পেজ');
+        state.profile = {
+          ...state.profile,
+          onboardingCompleted: true,
+          businessType: ui.obType,
+          shopSubtype: ui.obType === 'shop' ? ui.obSubtype : null,
+          businessName: ui.obName.trim() || defName,
+          ownerName: ui.obOwner.trim() || t('Owner', 'মালিক'),
+          currency: ui.obCurrency,
+          openingTime: ui.obOpen,
+          closingTime: ui.obClose
+        };
+        save();
+        if (ui.obDemo) loadDemoData();
+        else render();
+      };
+    }
+  }
+
+  function renderHome() {
+    const sum = computeSummary('monthly', state.profile.currency, state.convertToBase);
+    const p = state.profile;
+    const isEmpty = sum.totalSales === 0 && sum.stockValue === 0 && sum.totalExpenses === 0;
+    const typeMeta = BUSINESS_TYPES.find((b) => b.key === p.businessType) || BUSINESS_TYPES[0];
+    return `
+      <div class="topbar">
+        <div class="brand">
+          <button class="logo-btn" id="logo-admin-btn" title="Byabsha">B</button>
+          <div class="brand-text">
+            <div class="brand-title">${esc(p.businessName || 'Byabsha')}</div>
+            <div class="badge">${typeMeta.icon} ${bn() ? typeMeta.bn : typeMeta.en}</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="icon-btn" id="btn-calc">🧮</button>
+          <button class="icon-btn" id="btn-settings">⚙️</button>
+        </div>
+      </div>
+
+      <div class="sub-bar">
+        <span class="badge">● ${t('100% Offline', '১০০% অফলাইন')}</span>
+        <div class="pill-row">
+          <button class="icon-btn" id="btn-cur-pill">${findCur(p.currency).symbol} ${p.currency}</button>
+          <button class="icon-btn" id="btn-lang-pill">${bn() ? 'EN' : 'বাংলা'}</button>
+        </div>
+      </div>
+
+      ${p.demoActive ? `
+        <div class="banner-red">
+          <div style="font-weight:800;font-size:13px;margin-bottom:6px;">⚠️ ${t('Sample demo data is loaded. Clear all to start at zero.', 'নমুনা (ডেমো) ডাটা চালু আছে। আসল হিসাব শুরু করতে সব মুছুন।')}</div>
+          <button class="btn danger sm full" id="home-clear-demo">🗑 ${t('Clear All to 0', 'সব ডাটা মুছে ০ করুন')}</button>
+        </div>` : ''}
+
+      ${state.admin.notice ? `<div class="banner-info">📢 ${esc(state.admin.notice)}</div>` : ''}
+
+      <div class="hero">
+        <div>
+          <div class="hero-sub">${t('Net Profit / Loss (30d)', 'নিট লাভ / ক্ষতি (৩০ দিন)')}</div>
+          <div class="hero-amt mono">${fmtMoney(sum.netIncome, sum.targetCur)}</div>
+          <div class="hero-sub">${t('Margin', 'মার্জিন')}: ${sum.marginPct.toFixed(1)}% · ${esc(p.ownerName)}</div>
+          ${isEmpty ? `<div style="font-size:11px;color:#fde68a;margin-top:4px;">${t('No stock or sales yet — tap + Add Stock to start', 'এখনো কোনো স্টক বা বিক্রি যোগ হয়নি — শুরু করতে + স্টক যোগ করুন')}</div>` : ''}
+        </div>
+        ${state.admin.enableAbi ? `<button class="abi-cta" id="hero-abi">✨ ABI</button>` : ''}
+      </div>
+
+      <div class="grid-2">
+        <button class="kpi" id="kpi-sales">
+          <span class="kpi-label">${t('Total Sales', 'মোট বিক্রি')}</span>
+          <span class="kpi-val mono profit">${fmtMoney(sum.totalSales, sum.targetCur)}</span>
+          <span class="kpi-hint">${t('Gross Profit', 'মোট লাভ')}: ${fmtMoney(sum.grossProfit, sum.targetCur)}</span>
+        </button>
+        <button class="kpi" id="kpi-stock">
+          <span class="kpi-label">${t('Stock Value', 'স্টকের মূল্য')}</span>
+          <span class="kpi-val mono">${fmtMoney(sum.stockValue, sum.targetCur)}</span>
+          <span class="kpi-hint">${t('Buy-price basis (no drafts)', 'ক্রয়মূল্য ভিত্তিক (ড্রাফট বাদে)')}</span>
+        </button>
+        <button class="kpi" id="kpi-net">
+          <span class="kpi-label">${t('Net Profit / Loss', 'নিট লাভ / ক্ষতি')}</span>
+          <span class="kpi-val mono ${sum.netIncome >= 0 ? 'profit' : 'loss'}">${fmtMoney(sum.netIncome, sum.targetCur)}</span>
+          <span class="kpi-hint">${t('Expenses', 'খরচ')}: ${fmtMoney(sum.totalExpenses, sum.targetCur)}</span>
+        </button>
+        <button class="kpi" id="kpi-drafts">
+          <span class="kpi-label">${t('Pending / Drafts', 'ড্রাফট / অ্যালার্ট')}</span>
+          <span class="kpi-val mono" style="color:${sum.drafts > 0 ? 'var(--warn)' : 'var(--profit)'};">${sum.drafts}</span>
+          <span class="kpi-hint">${t('Missing price/size', 'দাম বা সাইজ বাকি')}</span>
+        </button>
+      </div>
+
+      ${p.businessType === 'online_seller' ? `
+        <div class="card">
+          <div style="font-weight:800;margin-bottom:8px;">${t('Order Pipeline', 'অর্ডার পাইপলাইন')}</div>
+          <div class="grid-2" style="grid-template-columns:repeat(4,1fr);margin:0;">
+            <div class="badge" style="justify-content:center;padding:8px;">P: ${sum.pending}</div>
+            <div class="badge info" style="justify-content:center;padding:8px;">T: ${sum.transit}</div>
+            <div class="badge" style="justify-content:center;padding:8px;">D: ${sum.delivered}</div>
+            <div class="badge red" style="justify-content:center;padding:8px;">R: ${sum.returns}</div>
+          </div>
+        </div>` : ''}
+
+      <div style="font-weight:800;margin:8px 0;">${t('Quick Actions', 'দ্রুত কাজ')}</div>
+      <div class="grid-3">
+        <button class="qa-tile" id="qa-stock"><span class="qa-icon">➕</span>${t('+ Add Stock', '+ স্টক যোগ')}</button>
+        <button class="qa-tile" id="qa-close"><span class="qa-icon">🧾</span>${t('End-of-Day Closing', 'দিনের ক্লোজিং')}</button>
+        <button class="qa-tile" id="qa-sales"><span class="qa-icon">📈</span>${t('Sales & Reports', 'বিক্রি ও রিপোর্ট')}</button>
+        <button class="qa-tile" id="qa-ana"><span class="qa-icon">📊</span>${t('Analytics', 'বিশ্লেষণ')}</button>
+        <button class="qa-tile" id="qa-calc"><span class="qa-icon">🧮</span>${t('Calculator', 'ক্যালকুলেটর')}</button>
+        ${state.admin.enableAbi ? `<button class="qa-tile" id="qa-abi"><span class="qa-icon" style="background:var(--warn-bg);color:var(--warn);">✨</span>Mustafa ABI</button>` : ''}
+      </div>
+    `;
+  }
+
+  function renderStock() {
+    const q = ui.stockSearch.trim().toLowerCase();
+    const list = state.stock.filter((s) => {
+      if (s.businessType !== state.profile.businessType) return false;
+      if (q && !s.name.toLowerCase().includes(q)) return false;
+      if (ui.stockFilter === 'active') return !isIncomplete(s);
+      if (ui.stockFilter === 'draft') return isIncomplete(s);
+      if (ui.stockFilter === 'bulk') return ['Sack', 'Carton', 'Bulk Pack'].includes(s.unitType);
+      return true;
+    });
+    return `
+      <div class="row between" style="margin-bottom:10px;">
+        <h2 style="margin:0;">${t('Stock & Unit Ledger', 'স্টক ও ইউনিট ব্যবস্থাপনা')}</h2>
+        <div class="row">
+          <button class="icon-btn" id="st-calc-btn">🧮</button>
+          <button class="btn sm" id="stock-add-btn">${t('+ Add Stock', '+ স্টক যোগ')}</button>
+        </div>
+      </div>
+      <div class="field"><input id="stock-search" value="${esc(ui.stockSearch)}" placeholder="${t('Search products...', 'পণ্য খুঁজুন...')}" /></div>
+      <div class="tabs">
+        ${[['all', t('All', 'সব')], ['active', t('Active', 'সক্রিয়')], ['draft', t('Draft / Pending', 'ড্রাফট')], ['bulk', t('Bulk Units', 'বস্তা/কার্টন')]].map(([k, l]) =>
+          `<button class="chip ${ui.stockFilter === k ? 'active' : ''}" data-sf="${k}">${l}</button>`
+        ).join('')}
+      </div>
+      ${list.length === 0 ? `
+        <div class="empty"><div class="empty-ico">📦</div><div style="font-weight:800;">${t('No stock items yet', 'এখনো কোনো স্টক নেই')}</div><div class="muted">${t('Tap + Add Stock to record your first product.', '+ স্টক যোগ বোতামে ট্যাপ করে আপনার প্রথম পণ্য যোগ করুন।')}</div></div>
+      ` : list.map((it) => {
+        const inc = isIncomplete(it);
+        const val = !inc ? Number(it.quantity) * Number(it.buyPrice) : 0;
+        return `
+          <div class="list-item">
+            <div class="row between">
+              <div>
+                <div style="font-weight:800;font-size:15px;">${esc(it.name)} ${inc ? `<span class="badge amber">${t('Draft', 'ড্রাফট')}</span>` : ''}</div>
+                <div class="muted mono">${esc(stockBreakdown(it))}</div>
+                <div class="muted mono">${t('Buy', 'ক্রয়')}: ${it.buyPrice != null ? fmtMoney(it.buyPrice, it.currency) : '—'} · ${t('Sell', 'বিক্রয়')}: ${it.sellPrice != null ? fmtMoney(it.sellPrice, it.currency) : '—'} · ${it.date}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="mono" style="font-weight:900;">${inc ? '—' : fmtMoney(val, it.currency)}</div>
+                <div class="row" style="margin-top:4px;justify-content:flex-end;">
+                  <button class="icon-btn" style="min-width:38px;min-height:38px;" data-edit-stock="${it.id}">✏️</button>
+                  <button class="icon-btn" style="min-width:38px;min-height:38px;color:var(--loss);" data-del-stock="${it.id}">🗑</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('')}
+    `;
+  }
+
+  function renderSales() {
+    const p = state.profile;
+    const isOnline = p.businessType === 'online_seller';
+    const sum = computeSummary(ui.range, p.currency, state.convertToBase);
+    const activeStock = state.stock.filter((s) => s.businessType === p.businessType && !isIncomplete(s));
+
+    let body = '';
+    if (ui.salesTab === 'log') {
+      if (isOnline) {
+        const orders = state.orders;
+        body = `
+          <div class="banner-info">${t('Only delivered orders count toward Total Sales & COGS. Good returns restock; damaged returns log loss.', 'শুধু ডেলিভার্ড অর্ডার বিক্রি ও COGS-এ গণ্য হয়। ভালো রিটার্ন রিস্টক ও ড্যামেজ রিটার্ন লস হিসেবে যোগ হয়।')}</div>
+          <button class="btn full" style="margin-bottom:10px;" id="new-order-btn">${t('+ New Order', '+ নতুন অর্ডার')}</button>
+          ${orders.length === 0 ? `<div class="empty"><div class="empty-ico">🚚</div><div>${t('No orders yet', 'এখনো কোনো অর্ডার নেই')}</div></div>` :
+            orders.map((o) => {
+              const st = ORDER_STATUSES.find((x) => x.key === o.status) || ORDER_STATUSES[0];
+              return `<div class="list-item">
+                <div class="row between">
+                  <div><strong>${esc(o.ref)} · ${esc(o.customer)}</strong><div class="muted">${esc(o.productName)} × ${fmtQty(o.qty)} · ${o.date}</div></div>
+                  <div style="text-align:right;"><div class="mono" style="font-weight:900;">${fmtMoney(o.qty * o.sellPrice, o.currency)}</div><span class="badge ${st.cls}">${bn() ? st.bn : st.en}</span></div>
+                </div>
+                <div class="row wrap" style="margin-top:8px;">
+                  ${ORDER_STATUSES.filter((x) => x.key !== o.status).map((x) => `<button class="chip" data-ord-st="${o.id}|${x.key}">→ ${bn() ? x.bn : x.en}</button>`).join('')}
+                  <button class="chip" style="color:var(--loss);" data-del-ord="${o.id}">🗑</button>
+                </div>
+              </div>`;
+            }).join('')}
+        `;
+      } else {
+        const sales = state.sales.filter((s) => s.businessType === p.businessType);
+        body = sales.length === 0
+          ? `<div class="empty"><div class="empty-ico">🧾</div><div>${t('No sales logged yet. Use the Closing tab.', 'কোনো বিক্রির লগ নেই। ক্লোজিং ট্যাব ব্যবহার করুন।')}</div></div>`
+          : sales.map((s) => `
+            <div class="list-item">
+              <div class="row between">
+                <div>
+                  <strong>${esc(s.productName)}</strong>
+                  <div class="muted">${s.date} · ${fmtQty(s.soldQty)} ${unitLabel(s.unitType)} sold</div>
+                </div>
+                <button class="icon-btn" style="min-width:38px;min-height:38px;color:var(--loss);" data-del-sale="${s.id}">🗑</button>
+              </div>
+              <div class="row between mono" style="margin-top:6px;font-size:12px;">
+                <span>Sales: <strong>${fmtMoney(s.soldQty * s.sellPrice, s.currency)}</strong></span>
+                <span>COGS: ${fmtMoney(s.soldQty * s.buyPrice, s.currency)}</span>
+                <span class="${(s.sellPrice - s.buyPrice) >= 0 ? 'profit' : 'loss'}"><strong>+${fmtMoney(s.soldQty * (s.sellPrice - s.buyPrice), s.currency)}</strong></span>
+              </div>
+            </div>`).join('');
+      }
+    } else if (ui.salesTab === 'closing') {
+      body = `
+        <div class="card">
+          <div style="font-weight:800;margin-bottom:8px;">${t('End-of-Day Closing', 'দিনের ক্লোজিং')}</div>
+          ${activeStock.length === 0 ? `<div class="muted" style="color:var(--warn);margin-bottom:8px;">${t('Add an active priced stock item first.', 'প্রথমে দামসহ অন্তত ১টি সক্রিয় পণ্য যোগ করুন।')}</div>` : `
+            <div class="field"><label>${t('Product', 'পণ্য')}</label>
+              <select id="cl-prod">${activeStock.map((s) => `<option value="${s.id}">${esc(s.name)} (${fmtQty(s.quantity)} ${unitLabel(s.unitType)})</option>`).join('')}</select>
+            </div>
+            ${p.businessType === 'dealer' ? `
+              <div class="row">
+                <div class="field grow"><label>${t('Dispatched Qty', 'পাঠানো পরিমাণ')}</label><input id="cl-a" type="number" step="any" /></div>
+                <div class="field grow"><label>${t('Returned Qty', 'ফেরত পরিমাণ')}</label><input id="cl-b" type="number" step="any" value="0" /></div>
+              </div>
+            ` : `
+              <div class="row">
+                <div class="field grow"><label>${t('Opening Stock', 'শুরুর স্টক')}</label><input id="cl-a" type="number" step="any" value="${activeStock[0].quantity}" /></div>
+                <div class="field grow"><label>${t('Closing Stock', 'শেষ স্টক')}</label><input id="cl-b" type="number" step="any" /></div>
+              </div>
+            `}
+            <div class="row">
+              <div class="field grow"><label>${t('Buy Price', 'ক্রয়মূল্য')}</label><input id="cl-buy" type="number" step="any" value="${activeStock[0].buyPrice}" /></div>
+              <div class="field grow"><label>${t('Sell Price', 'বিক্রয়মূল্য')}</label><input id="cl-sell" type="number" step="any" value="${activeStock[0].sellPrice}" /></div>
+            </div>
+            <button class="btn full" id="cl-save">${t('Save Closing', 'ক্লোজিং সেভ করুন')}</button>
+          `}
+        </div>`;
+    } else {
+      const exps = state.expenses.filter((e) => e.businessType === p.businessType);
+      body = `
+        <button class="btn full" style="margin-bottom:10px;" id="exp-add-btn">${t('+ Add Expense', '+ খরচ যোগ করুন')}</button>
+        ${exps.length === 0 ? `<div class="empty"><div class="empty-ico">💸</div><div>${t('No expenses logged yet', 'কোনো খরচ নেই')}</div></div>` :
+          exps.map((e) => {
+            const cat = EXPENSE_CATS.find((c) => c.key === e.category) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
+            return `<div class="list-item row between">
+              <div><strong>${esc(e.desc)}</strong><div class="muted">${bn() ? cat.bn : cat.en} · ${e.date}</div></div>
+              <div class="row"><strong class="mono loss">-${fmtMoney(e.amount, e.currency)}</strong><button class="icon-btn" style="min-width:36px;min-height:36px;color:var(--loss);" data-del-exp="${e.id}">🗑</button></div>
+            </div>`;
+          }).join('')}
+      `;
+    }
+
+    return `
+      <div class="row between" style="margin-bottom:8px;">
+        <h2 style="margin:0;">${t('Sales & Reports', 'বিক্রি ও রিপোর্ট')}</h2>
+        <div class="row">
+          <button class="icon-btn" id="sales-calc-btn">🧮</button>
+          <span class="badge amber mono">${fmtTime12(p.closingTime)}</span>
+        </div>
+      </div>
+      <div class="card" style="padding:10px 12px;">
+        <div class="row between mono" style="font-size:12px;">
+          <div><div class="muted">${t('Sales', 'বিক্রি')}</div><strong>${fmtMoney(sum.totalSales)}</strong></div>
+          <div><div class="muted">COGS</div><strong>${fmtMoney(sum.totalCogs)}</strong></div>
+          <div><div class="muted">${t('Exp', 'খরচ')}</div><strong>${fmtMoney(sum.totalExpenses)}</strong></div>
+          <div><div class="muted">${t('Net', 'নিট')}</div><strong class="${sum.netIncome >= 0 ? 'profit' : 'loss'}">${fmtMoney(sum.netIncome)}</strong></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="chip ${ui.salesTab === 'log' ? 'active' : ''}" data-st="log">${isOnline ? t('Orders', 'অর্ডার') : t('Sales Log', 'বিক্রি লগ')}</button>
+        <button class="chip ${ui.salesTab === 'closing' ? 'active' : ''}" data-st="closing">${t('Closing', 'ক্লোজিং')}</button>
+        <button class="chip ${ui.salesTab === 'expenses' ? 'active' : ''}" data-st="expenses">${t('Expenses', 'খরচ')}</button>
+      </div>
+      ${body}
+    `;
+  }
+
+  function renderAnalytics() {
+    if (!state.admin.enableAnalytics) return `<div class="empty">${t('Analytics disabled by Admin.', 'অ্যাডমিন প্যানেল থেকে বিশ্লেষণ বন্ধ আছে।')}</div>`;
+    const sum = computeSummary(ui.range, ui.reportCurrency || state.profile.currency, state.convertToBase);
+    const maxVal = Math.max(1, ...sum.chart.map((c) => Math.max(Math.abs(c.rev), Math.abs(c.net))));
+    const bars = sum.chart.map((c, i) => {
+      const h1 = Math.max(3, (c.rev / maxVal) * 100);
+      const h2 = Math.max(3, (Math.max(0, c.net) / maxVal) * 100);
+      const x = 18 + i * 34;
+      return `<rect x="${x}" y="${110 - h1}" width="12" height="${h1}" rx="3" fill="#0f766e"/><rect x="${x + 14}" y="${110 - h2}" width="12" height="${h2}" rx="3" fill="#f59e0b"/><text x="${x + 13}" y="126" font-size="8" text-anchor="middle" fill="var(--muted)">${c.date.slice(5)}</text>`;
+    }).join('');
+
+    return `
+      <h2 style="margin:0 0 10px;">${t('Analytics & Insights', 'বিশ্লেষণ ও রিপোর্ট')}</h2>
+      <div class="tabs">
+        ${[['daily', t('Today', 'আজ')], ['weekly', t('7 Days', '৭ দিন')], ['monthly', t('30 Days', '৩০ দিন')], ['yearly', t('Year', 'বছর')]].map(([k, l]) =>
+          `<button class="chip ${ui.range === k ? 'active' : ''}" data-rng="${k}">${l}</button>`
+        ).join('')}
+      </div>
+      <div class="grid-2">
+        <div class="kpi"><span class="kpi-label">${t('Total Sales', 'মোট বিক্রি')}</span><span class="kpi-val mono profit">${fmtMoney(sum.totalSales, sum.targetCur)}</span></div>
+        <div class="kpi"><span class="kpi-label">${t('Net Income', 'নিট আয়')}</span><span class="kpi-val mono ${sum.netIncome >= 0 ? 'profit' : 'loss'}">${fmtMoney(sum.netIncome, sum.targetCur)}</span></div>
+        <div class="kpi"><span class="kpi-label">${t('Margin %', 'লাভের হার %')}</span><span class="kpi-val mono">${sum.marginPct.toFixed(1)}%</span></div>
+        <div class="kpi"><span class="kpi-label">${t('Expenses', 'খরচ')}</span><span class="kpi-val mono" style="color:var(--warn);">${fmtMoney(sum.totalExpenses, sum.targetCur)}</span></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:8px;">${t('Revenue vs Net Income', 'বিক্রি বনাম নিট আয়')}</div>
+        ${sum.chart.length === 0 ? `<div class="muted">${t('No data in this time range yet.', 'এই সময়ে এখনো কোনো ডাটা নেই।')}</div>` :
+          `<svg viewBox="0 0 ${Math.max(220, sum.chart.length * 36 + 24)} 135" style="width:100%;height:160px;">${bars}</svg>
+           <div class="muted">🟩 ${t('Sales', 'বিক্রি')} · 🟨 ${t('Net Profit', 'নিট লাভ')}</div>`}
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:8px;">${t('Top-Selling Items', 'শীর্ষ বিক্রিত পণ্য')}</div>
+        ${sum.topProducts.length === 0 ? `<div class="muted">—</div>` :
+          sum.topProducts.map((p) => `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span><strong>${esc(p.name)}</strong> (${fmtQty(p.qty)})</span><strong class="mono profit">${fmtMoney(p.profit, sum.targetCur)}</strong></div>`).join('')}
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:8px;">${t('Slow-Moving Stock', 'ধীরগতির স্টক')}</div>
+        ${sum.slowMoving.length === 0 ? `<div class="muted">—</div>` :
+          sum.slowMoving.map((i) => `<div class="muted" style="padding:3px 0;">• ${esc(i.name)} — ${fmtQty(i.quantity)} ${unitLabel(i.unitType)}</div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderAbi() {
+    if (!state.admin.enableAbi) return `<div class="empty">${t('Mustafa ABI is disabled by Admin.', 'অ্যাডমিন প্যানেল থেকে Mustafa ABI বন্ধ আছে।')}</div>`;
+    const sum = computeSummary('monthly', state.profile.currency, state.convertToBase);
+    const qs = abiSuggestedQuestions(sum);
+    return `
+      <div class="row between" style="margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0;">✨ Mustafa ABI</h2>
+          <div class="muted">${t('6-book mindset pack · grounded in your live ledger', '৬টি সেরা বইয়ের মাইন্ডসেট · আপনার আসল লেজার ও অ্যাপ গাইড')}</div>
+        </div>
+        <button class="btn outline sm" id="abi-clear">${t('New Chat', 'নতুন চ্যাট')}</button>
+      </div>
+      <div class="card" style="padding:10px 12px;">
+        <div class="muted" style="font-weight:700;margin-bottom:6px;">${t('3 Suggested Questions for Your State', 'আপনার বর্তমান অবস্থা অনুযায়ী ৩টি সেরা প্রশ্ন')}</div>
+        <div class="row wrap">
+          ${qs.map((q) => `<button class="chip" data-abi-q="${esc(q)}" style="white-space:normal;text-align:left;">${esc(q)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="chat-box" id="abi-chat-box">
+          ${state.chat.length === 0 ? `
+            <div class="empty">
+              <div class="empty-ico">🧠</div>
+              <div style="font-weight:800;">${t("Hello! I'm Mustafa ABI", 'হ্যালো! আমি Mustafa ABI')}</div>
+              <div class="muted">${t('Ask me about profit, pricing, stock, or how to use Byabsha.', 'লাভ বাড়ানো, স্টক, দাম নির্ধারণ বা Byabsha অ্যাপ নিয়ে যেকোনো প্রশ্ন করুন।')}</div>
+            </div>` :
+            state.chat.map((m) => `<div class="bubble-msg ${m.role === 'user' ? 'user' : 'bot'}">${esc(m.text)}</div>`).join('')}
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <input id="abi-input" value="${esc(ui.chatDraft)}" placeholder="${t('Ask Mustafa any business question...', 'Mustafa-কে যেকোনো প্রশ্ন লিখুন...')}" style="flex:1;padding:11px 12px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);" />
+          <button class="btn" id="abi-send">➤</button>
+        </div>
+      </div>
+      <div class="card" style="padding:12px;">
+        <div class="muted" style="font-weight:700;margin-bottom:4px;">📚 ${t('6-Book Mental Models', '৬টি বইয়ের নীতি')}</div>
+        ${MENTAL_MODELS.map((m) => `<div class="muted">• <strong>${m.book}</strong>: ${m.focus}</div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderBubble() {
+    const root = document.getElementById('bubble-root');
+    if (!state.profile.onboardingCompleted || !state.admin.enableAbi || ui.tab === 'abi') {
+      root.innerHTML = '';
+      return;
+    }
+    const maxX = Math.max(8, window.innerWidth - 72);
+    const maxY = Math.max(8, window.innerHeight - 150);
+    const px = Math.round(Math.max(8, Math.min(maxX, state.bubble.x * maxX)));
+    const py = Math.round(Math.max(60, Math.min(maxY, state.bubble.y * maxY)));
+    root.innerHTML = `<div class="mustafa-bubble" id="mustafa-bubble" style="left:${px}px;top:${py}px;"><div class="mustafa-orb">Mustafa</div><div class="mustafa-lbl">ABI</div></div>`;
+    const el = document.getElementById('mustafa-bubble');
+    let startX = 0, startY = 0, origLeft = px, origTop = py, moved = false, dragging = false;
+    el.onpointerdown = (e) => {
+      dragging = true; moved = false;
+      startX = e.clientX; startY = e.clientY;
+      origLeft = parseFloat(el.style.left); origTop = parseFloat(el.style.top);
+      el.setPointerCapture(e.pointerId);
+    };
+    el.onpointermove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      const nx = Math.max(8, Math.min(window.innerWidth - 72, origLeft + dx));
+      const ny = Math.max(56, Math.min(window.innerHeight - 150, origTop + dy));
+      el.style.left = nx + 'px'; el.style.top = ny + 'px';
+    };
+    el.onpointerup = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) {
+        const mx = Math.max(1, window.innerWidth - 72);
+        const my = Math.max(1, window.innerHeight - 150);
+        state.bubble.x = Math.max(0, Math.min(1, parseFloat(el.style.left) / mx));
+        state.bubble.y = Math.max(0, Math.min(1, parseFloat(el.style.top) / my));
+        save();
+      } else {
+        ui.tab = 'abi'; render();
+      }
+    };
+  }
+
+  function render() {
+    if (!state.profile.onboardingCompleted) {
+      document.getElementById('bubble-root').innerHTML = '';
+      renderOnboarding();
+      return;
+    }
+
+    let content = '';
+    if (ui.tab === 'home') content = renderHome();
+    else if (ui.tab === 'stock') content = renderStock();
+    else if (ui.tab === 'sales') content = renderSales();
+    else if (ui.tab === 'analytics') content = renderAnalytics();
+    else content = renderAbi();
+
+    const nav = [
+      ['home', '🏠', t('Overview', 'হোম')],
+      ['stock', '📦', t('Stock', 'স্টক')],
+      ['sales', '🧾', t('Sales', 'বিক্রি')],
+      ['analytics', '📊', t('Analytics', 'রিপোর্ট')],
+      ['abi', '✨', 'ABI']
+    ];
+
+    document.getElementById('root').innerHTML = `
+      <div class="app-shell">${content}</div>
+      <div class="bottom-nav">
+        <div class="bottom-nav-inner">
+          ${nav.map(([k, i, l]) => `<button class="nav-btn ${ui.tab === k ? 'active' : ''}" data-nav="${k}"><span class="ico">${i}</span><span>${l}</span></button>`).join('')}
+        </div>
+      </div>
+    `;
+
+    // Bind Nav
+    document.querySelectorAll('[data-nav]').forEach((b) => b.onclick = () => { ui.tab = b.dataset.nav; render(); });
+
+    // Home bindings
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+    on('btn-calc', openCalculator);
+    on('btn-settings', openSettings);
+    on('btn-cur-pill', () => openCurrencyPicker(state.profile.currency, (code) => { state.profile.currency = code; save(); render(); }));
+    on('btn-lang-pill', () => { state.profile.lang = bn() ? 'en' : 'bn'; save(); render(); });
+    on('home-clear-demo', clearAllToZero);
+    on('hero-abi', () => { ui.tab = 'abi'; render(); });
+    on('kpi-sales', () => { ui.tab = 'sales'; ui.salesTab = 'log'; render(); });
+    on('kpi-stock', () => { ui.tab = 'stock'; render(); });
+    on('kpi-net', () => { ui.tab = 'analytics'; render(); });
+    on('kpi-drafts', () => { ui.tab = 'stock'; ui.stockFilter = 'draft'; render(); });
+    on('qa-stock', () => openStockModal());
+    on('qa-close', () => { ui.tab = 'sales'; ui.salesTab = 'closing'; render(); });
+    on('qa-sales', () => { ui.tab = 'sales'; ui.salesTab = 'log'; render(); });
+    on('qa-ana', () => { ui.tab = 'analytics'; render(); });
+    on('qa-calc', openCalculator);
+    on('qa-abi', () => { ui.tab = 'abi'; render(); });
+    on('logo-admin-btn', () => {
+      ui.logoTaps += 1;
+      if (ui.logoTaps >= 5) { ui.logoTaps = 0; openAdminPanel(); }
+    });
+
+    // Stock bindings
+    on('st-calc-btn', openCalculator);
+    on('stock-add-btn', () => openStockModal());
+    const ss = document.getElementById('stock-search');
+    if (ss) ss.oninput = (e) => { ui.stockSearch = e.target.value; render(); };
+    document.querySelectorAll('[data-sf]').forEach((b) => b.onclick = () => { ui.stockFilter = b.dataset.sf; render(); });
+    document.querySelectorAll('[data-edit-stock]').forEach((b) => b.onclick = () => {
+      const it = state.stock.find((x) => x.id === b.dataset.editStock);
+      if (it) openStockModal(it);
+    });
+    document.querySelectorAll('[data-del-stock]').forEach((b) => b.onclick = () => {
+      state.stock = state.stock.filter((x) => x.id !== b.dataset.delStock);
+      save(); render();
+    });
+
+    // Sales & Closing bindings
+    on('sales-calc-btn', openCalculator);
+    document.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { ui.salesTab = b.dataset.st; render(); });
+    on('new-order-btn', openOrderModal);
+    on('exp-add-btn', openExpenseModal);
+    document.querySelectorAll('[data-del-sale]').forEach((b) => b.onclick = () => {
+      state.sales = state.sales.filter((x) => x.id !== b.dataset.delSale); save(); render();
+    });
+    document.querySelectorAll('[data-del-exp]').forEach((b) => b.onclick = () => {
+      state.expenses = state.expenses.filter((x) => x.id !== b.dataset.delExp); save(); render();
+    });
+    document.querySelectorAll('[data-del-ord]').forEach((b) => b.onclick = () => {
+      state.orders = state.orders.filter((x) => x.id !== b.dataset.delOrd); save(); render();
+    });
+    document.querySelectorAll('[data-ord-st]').forEach((b) => b.onclick = () => {
+      const [id, next] = b.dataset.ordSt.split('|');
+      const o = state.orders.find((x) => x.id === id); if (!o) return;
+      const prev = o.status;
+      o.status = next;
+      const stItem = state.stock.find((s) => s.businessType === 'online_seller' && s.name === o.productName);
+      if (next === 'delivered' && prev !== 'delivered' && stItem) stItem.quantity = Math.max(0, stItem.quantity - o.qty);
+      if (next === 'returned_good' && prev === 'delivered' && stItem) stItem.quantity += o.qty;
+      if (next === 'returned_damaged' && prev !== 'returned_damaged') {
+        state.expenses.unshift({
+          id: uid(), businessType: 'online_seller', category: 'damaged_loss',
+          desc: `Damaged return: ${o.ref} (${o.productName})`, amount: o.qty * o.buyPrice, currency: o.currency, date: todayIso()
+        });
+      }
+      save(); render();
+    });
+    const clProd = document.getElementById('cl-prod');
+    if (clProd) {
+      clProd.onchange = () => {
+        const it = state.stock.find((x) => x.id === clProd.value);
+        if (it) {
+          document.getElementById('cl-buy').value = it.buyPrice;
+          document.getElementById('cl-sell').value = it.sellPrice;
+          if (state.profile.businessType !== 'dealer') document.getElementById('cl-a').value = it.quantity;
+        }
+      };
+    }
+    on('cl-save', () => {
+      const it = state.stock.find((x) => x.id === document.getElementById('cl-prod').value);
+      if (!it) return;
+      const a = parseFloat(document.getElementById('cl-a').value) || 0;
+      const b = parseFloat(document.getElementById('cl-b').value) || 0;
+      const sold = Math.max(0, a - b);
+      if (!(sold > 0)) return toast(t('Sold quantity must be > 0', 'বিক্রির পরিমাণ ০-এর বেশি হতে হবে'));
+      const buy = parseFloat(document.getElementById('cl-buy').value) || it.buyPrice;
+      const sell = parseFloat(document.getElementById('cl-sell').value) || it.sellPrice;
+      state.sales.unshift({
+        id: uid(), businessType: state.profile.businessType, productName: it.name, unitType: it.unitType,
+        dispatchedQty: a, returnedQty: b, soldQty: sold, buyPrice: buy, sellPrice: sell, currency: it.currency, date: todayIso()
+      });
+      it.quantity = Math.max(0, it.quantity - sold);
+      save(); ui.salesTab = 'log'; toast(t('Closing recorded', 'ক্লোজিং সম্পন্ন হয়েছে')); render();
+    });
+
+    // Analytics bindings
+    document.querySelectorAll('[data-rng]').forEach((b) => b.onclick = () => { ui.range = b.dataset.rng; render(); });
+
+    // ABI bindings
+    on('abi-clear', () => { state.chat = []; save(); render(); });
+    document.querySelectorAll('[data-abi-q]').forEach((b) => b.onclick = () => {
+      ui.chatDraft = b.dataset.abiQ;
+      const inp = document.getElementById('abi-input');
+      if (inp) { inp.value = ui.chatDraft; inp.focus(); }
+    });
+    const abiInp = document.getElementById('abi-input');
+    if (abiInp) {
+      abiInp.oninput = (e) => ui.chatDraft = e.target.value;
+      abiInp.onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('abi-send').click(); };
+    }
+    on('abi-send', () => {
+      const msg = (ui.chatDraft || '').trim();
+      if (!msg) return;
+      state.chat.push({ role: 'user', text: msg });
+      state.chat.push({ role: 'bot', text: answerMustafaLocal(msg) });
+      ui.chatDraft = '';
+      save(); render();
+      const box = document.getElementById('abi-chat-box');
+      if (box) box.scrollTop = box.scrollHeight;
+    });
+
+    renderBubble();
+  }
+
+  window.addEventListener('resize', renderBubble);
+  render();
+})();
+</script>
+</body>
+</html>
