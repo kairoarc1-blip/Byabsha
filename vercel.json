@@ -1,6 +1,5 @@
 {
-  "framework": null,
-  "buildCommand": null,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
   "rewrites": [
     {
