@@ -15,23 +15,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check required project files
+      - name: Restore app/google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          echo "Checking required files..."
-          ls -la gradlew gradle/wrapper/gradle-wrapper.jar settings.gradle.kts app/build.gradle.kts
           if [ -f app/google-services.json ]; then
-            echo "OK: app/google-services.json found"
+            echo "OK: app/google-services.json found in repository"
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "OK: Restored app/google-services.json from GitHub Secret"
           else
-            echo "::warning::app/google-services.json is missing from GitHub repo"
-          fi
-          if [ -f debug.keystore.base64 ]; then
-            echo "OK: debug.keystore.base64 found"
-          else
-            echo "::warning::debug.keystore.base64 is missing; fallback keystore will be generated"
+            echo "::error::Missing app/google-services.json! Add it to GitHub Secret GOOGLE_SERVICES_JSON or upload app/google-services.json into your private repo."
+            exit 1
           fi
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -63,9 +62,7 @@ jobs:
             exit 1
           fi
 
-          echo "Using sdkmanager: $SDKMGR"
           yes | "$SDKMGR" --licenses > /dev/null || true
-
           "$SDKMGR" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" \
             || "$SDKMGR" --channel=1 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" \
             || "$SDKMGR" --channel=2 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" \
@@ -76,20 +73,23 @@ jobs:
             ln -s "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
           fi
 
-          echo "Installed platforms:"
-          ls -1 "$SDK_DIR/platforms" || true
-          echo "Installed build-tools:"
-          ls -1 "$SDK_DIR/build-tools" || true
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Restore debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           if [ -f debug.keystore.base64 ]; then
             tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
-            echo "Restored debug.keystore from debug.keystore.base64"
+            echo "OK: Restored debug.keystore from repository"
+            echo "### Keystore: Matched project signature (Google Sign-In ready)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > debug.keystore
+            echo "OK: Restored debug.keystore from GitHub Secret"
+            echo "### Keystore: Matched project signature from Secret (Google Sign-In ready)" >> "$GITHUB_STEP_SUMMARY"
           else
+            echo "::warning::debug.keystore.base64 missing; generating fallback keystore (Google Sign-In requires matching SHA-1)"
             keytool -genkeypair -v \
               -keystore debug.keystore \
               -storepass android \
@@ -99,6 +99,9 @@ jobs:
               -keysize 2048 \
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
+            SHA1=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep 'SHA1:' | awk '{print $2}')
+            echo "### Fallback Keystore SHA-1 (add in Firebase Console for Google Sign-In):" >> "$GITHUB_STEP_SUMMARY"
+            echo "\`$SHA1\`" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Make gradlew executable
