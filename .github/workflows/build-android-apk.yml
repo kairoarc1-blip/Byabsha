@@ -15,19 +15,71 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check required project files
+        run: |
+          echo "Checking required files..."
+          ls -la gradlew gradle/wrapper/gradle-wrapper.jar settings.gradle.kts app/build.gradle.kts
+          if [ -f app/google-services.json ]; then
+            echo "OK: app/google-services.json found"
+          else
+            echo "::warning::app/google-services.json is missing from GitHub repo"
+          fi
+          if [ -f debug.keystore.base64 ]; then
+            echo "OK: debug.keystore.base64 found"
+          else
+            echo "::warning::debug.keystore.base64 is missing; fallback keystore will be generated"
+          fi
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses and install SDK 37
+      - name: Locate Android SDK and install API 37
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" || true
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_DIR" ] || [ ! -d "$SDK_DIR" ]; then
+            echo "::error::Android SDK directory not found on runner"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
+          SDKMGR="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMGR" ]; then
+            for candidate in \
+              "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
+              "$SDK_DIR/cmdline-tools/bin/sdkmanager"; do
+              if [ -x "$candidate" ]; then
+                SDKMGR="$candidate"
+                break
+              fi
+            done
+          fi
+
+          if [ -z "$SDKMGR" ]; then
+            echo "::error::sdkmanager not found under $SDK_DIR"
+            exit 1
+          fi
+
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses > /dev/null || true
+
+          "$SDKMGR" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" \
+            || "$SDKMGR" --channel=1 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" \
+            || "$SDKMGR" --channel=2 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" \
+            || "$SDKMGR" "platform-tools" "platforms;android-37" "build-tools;37.0.0" \
+            || true
+
+          if [ -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -e "$SDK_DIR/platforms/android-37" ]; then
+            ln -s "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
+          fi
+
+          echo "Installed platforms:"
+          ls -1 "$SDK_DIR/platforms" || true
+          echo "Installed build-tools:"
+          ls -1 "$SDK_DIR/build-tools" || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -36,6 +88,7 @@ jobs:
         run: |
           if [ -f debug.keystore.base64 ]; then
             tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            echo "Restored debug.keystore from debug.keystore.base64"
           else
             keytool -genkeypair -v \
               -keystore debug.keystore \
@@ -52,7 +105,13 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.workers.max=2 \
+            --stacktrace
 
       - name: Upload Byabsha Android APK
         uses: actions/upload-artifact@v4
